@@ -18,19 +18,29 @@ A website (and later a phone app) that connects small and family farms, backyard
 
 ## Phase plan
 
-- **Phase I is website-only:** a mobile-first, installable web app (PWA). The Expo (React Native) iOS/Android app comes later.
-- The app plugs in later through seams built now: one monorepo, a shared domain package, a versioned `/api/v1` that the website itself uses for every change, one Supabase Auth project accepting cookies and Bearer tokens, and a sync-ready schema (client UUIDs, soft deletes, `updated_at`, `seller_account_id`, append-only ledgers).
-- Deferred from Phase I: text-to-order inbox, SNAP, wallet / large prepaid programs, offline card payments, full analytics, paperwork features (phase 2).
-- Full spec: `research/Website-only Phase I - features and technical spec.md`.
+**Current plan: [`PHASE-1-PLAN.md`](PHASE-1-PLAN.md). How it is built: [`PHASE-1-ENGINEERING.md`](PHASE-1-ENGINEERING.md). Follow-up work: [`../TODOS.md`](../TODOS.md).** Updated December 14, 2026 after the plan review.
+
+- **Phase I is a US website only:** a mobile-first, installable web app (PWA). The Expo (React Native) iOS/Android app is Phase 2.
+- **No online payments in Phase I.** Shoppers reserve or join a CSA on the site and pay the farm directly (cash, PayPal or whatever the farm accepts). Stripe, payouts and our fee are Phase 2.
+- **Worldwide is the long-term goal;** the US comes first. Tompkins County, NY in the mockups is placeholder text.
+- **Three releases** (estimates): find farms (mid-February 2027), reserve and join CSAs (mid-April), grow the network (mid-June).
+- **Built by** Corey with Claude Code.
+- **Stock** is counted per pickup date and can repeat weekly. Outside inventory apps come in Phase 2 and 3.
+- **Stock shown on a page updates on reload,** and is always checked at checkout.
+- **Market organizer tools** are in Release 3, after its other features.
+- **Testing** uses Supabase and Vercel preview environments, not Docker.
+- The app plugs in later through one monorepo, a shared domain package, a small `/api/v1` that starts in Release 3, one Supabase Auth project, and a sync-ready schema (client UUIDs, soft deletes, `updated_at`, `seller_account_id`, append-only ledgers).
+- Deferred from Phase I: online payments, gift cards, text-to-order inbox, SNAP, wallet / large prepaid programs, offline card payments, full analytics, paperwork features (phase 2).
+- Technical detail: `research/Website-only Phase I - features and technical spec.md`. Where it disagrees with `PHASE-1-PLAN.md`, the plan wins.
 
 ## Stack (chosen)
 
 | Area | Choice |
 |---|---|
 | Web | Next.js (App Router) on **Vercel** |
-| Database, auth, realtime | **Supabase** (Postgres + PostGIS); sign-in with **email and Google** |
+| Database and auth | **Supabase** (Postgres + PostGIS), no Realtime in Phase I; sign-in with **email and Google** |
 | DNS | **Cloudflare**, website records **DNS-only**. Don't proxy Vercel through Cloudflare. |
-| Payments | Stripe Connect |
+| Payments (Phase 2) | Stripe Connect as the starting point; PayPal and other processors to be reviewed |
 | Maps | MapLibre GL JS + Protomaps PMTiles on Cloudflare R2 |
 | SMS | Twilio |
 | Email | Resend + React Email |
@@ -54,7 +64,11 @@ A website (and later a phone app) that connects small and family farms, backyard
 ## Data and sourcing rules
 
 - **Don't scrape LocalHarvest.** Its terms bar copying listings. Seed draft farm profiles from USDA directories or links farms provide.
+- **Many farms and CSAs are also homes.** Unclaimed USDA farm and CSA pages show the town only and offer a removal link. Each claimed seller chooses how much of its location to show.
+- **Gardener addresses** are shown only after the gardener accepts a reservation.
 
 ## Money
 
-- Freemium plus a mix of revenue streams. Pricing details are in the feature outline and spec.
+- **Phase I earns no sales income.** Farms are paid directly.
+- **Planned Phase 2 fee:** 3% plus actual card cost, paid by the farm, with farms paid 24 hours after pickup.
+- Longer term: freemium plus a mix of revenue streams.

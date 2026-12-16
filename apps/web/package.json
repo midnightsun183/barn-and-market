@@ -1,0 +1,31 @@
+{
+  "name": "@bam/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node copy-map-worker.mjs && next dev",
+    "build": "node copy-map-worker.mjs && next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc -p ."
+  },
+  "dependencies": {
+    "@bam/db": "workspace:*",
+    "@bam/domain": "workspace:*",
+    "@protomaps/basemaps": "^5.7.2",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "maplibre-gl": "^6.22.0",
+    "next": "^16.5.1",
+    "pmtiles": "^4.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

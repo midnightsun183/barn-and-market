@@ -42,3 +42,8 @@ desktop.ini
 # editors
 .idea/
 *.swp
+
+# local tools
+.local/
+.gstack/
+apps/web/public/map-worker.mjs

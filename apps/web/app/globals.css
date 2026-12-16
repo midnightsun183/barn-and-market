@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+/* Values come from lib/tokens.ts */
+@theme inline {
+  --color-paper: var(--c-paper);
+  --color-card: var(--c-card);
+  --color-sand: var(--c-sand);
+  --color-sand-deep: var(--c-sand-deep);
+  --color-butter: var(--c-butter);
+  --color-mustard: var(--c-mustard);
+  --color-mist: var(--c-mist);
+  --color-mist-line: var(--c-mist-line);
+  --color-line: var(--c-line);
+  --color-line-deep: var(--c-line-deep);
+  --color-ink: var(--c-ink);
+  --color-body: var(--c-body);
+  --color-body-cool: var(--c-body-cool);
+  --color-muted: var(--c-muted);
+  --color-rust: var(--c-rust);
+  --color-clay: var(--c-clay);
+  --color-denim: var(--c-denim);
+  --color-slate: var(--c-slate);
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-franklin), system-ui, sans-serif;
+}
+
+@layer base {
+  body { @apply bg-paper text-ink font-sans; }
+  a:not([class]) { @apply underline decoration-1 underline-offset-[3px] hover:text-clay; }
+  :focus-visible { outline: 2px solid var(--c-denim); outline-offset: 3px; border-radius: 2px; }
+  ::placeholder { color: #746759; opacity: 1; }
+}
+@layer components {
+  .disp, .h2, .prose-page h1, .prose-page h2 { --tw-leading: 1.12; font-family: var(--font-display); font-variation-settings: "SOFT" 100; font-weight: 400; letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; }
+  .eyebrow { @apply text-[11px] md:text-xs font-medium uppercase tracking-[0.16em] text-muted; }
+  .h2 { @apply text-[27px] md:text-[40px]; }
+  .wrap { @apply mx-auto w-full max-w-[1180px] px-5 md:px-6; }
+  .btn, .btn-dark, .btn-line { @apply inline-flex min-h-12 items-center justify-center rounded-sm px-[22px] text-[15px] font-medium tracking-[0.02em] no-underline cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-default; }
+  .btn-dark { @apply bg-ink text-paper hover:bg-body; }
+  .btn-line { @apply border border-ink hover:bg-ink hover:text-paper; }
+  .chip { @apply inline-flex min-h-11 items-center rounded-full border border-line-deep px-4 text-sm no-underline hover:bg-sand; }
+  .chip[aria-current] { @apply bg-ink text-paper border-ink; }
+  .link { @apply underline decoration-1 underline-offset-[3px] hover:text-clay; }
+  .prose-page { @apply mx-auto max-w-[680px] px-5 py-12 md:py-16 text-[16px] leading-[1.65] text-body; }
+  .prose-page h1 { @apply text-ink text-[36px] md:text-[48px] mb-6; }
+  .prose-page h2 { @apply text-ink text-[24px] mt-9 mb-2; }
+  .prose-page p { @apply mb-4; }
+  .prose-page li { @apply mb-2; }
+  .prose-page ul { @apply list-disc pl-5 mb-4; }
+  .field { @apply w-full min-h-12 rounded-sm border border-line-deep bg-card px-3 py-2.5 text-base text-ink; }
+  .field[aria-invalid="true"] { @apply border-rust; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }

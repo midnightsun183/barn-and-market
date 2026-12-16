@@ -1,0 +1,12 @@
+packages:
+  - apps/web
+  - packages/*
+
+# Install native files for both, so the repo works from PowerShell and WSL.
+supportedArchitectures:
+  os: [win32, linux, darwin]
+  cpu: [x64, arm64]
+
+onlyBuiltDependencies:
+  - esbuild
+  - sharp

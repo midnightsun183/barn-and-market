@@ -1,5 +1,7 @@
 # Website-only Phase I: features and technical specification
 
+> **Updated December 14, 2026:** [PHASE-1-PLAN.md](../PHASE-1-PLAN.md) replaces this document's scope, payments and schedule. Phase 1 is a US website with no online payments. Apps and payments are Phase 2. [PHASE-1-ENGINEERING.md](../PHASE-1-ENGINEERING.md) replaces its permission model, stock model, package layout, API timing and live updates, so the diagrams below are out of date.
+
 *Working name: **[AppName]** (placeholder until a name is chosen). Drafted December 14, 2026. This narrows the [Feature outline - Phase I MVP](Feature%20outline%20-%20Phase%20I%20MVP.md) (33 features, website plus app) to a **website-only** first release that a small team can build in about **one month**, and specifies it in enough detail to start building. It keeps the stack from [Technical architecture - website and app](Technical%20architecture%20-%20website%20and%20app.md) (Vercel, Cloudflare, Supabase, email and Google sign-in) and is laid out so the Expo iOS and Android app can be added later without rework. Product direction comes from the [Product vision](Product%20vision%20-%20the%20farm%20network%20app.md).*
 
 ---

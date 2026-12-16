@@ -1,5 +1,7 @@
 # Feature outline: Phase I (MVP) for the website and companion app
 
+> **Updated December 14, 2026:** [PHASE-1-PLAN.md](../PHASE-1-PLAN.md) replaces this document's scope, payments and schedule. Phase 1 is a US website with no online payments. Apps and payments are Phase 2.
+
 *Working name: **[AppName]** (placeholder until a name is chosen). Drafted December 13, 2026. Features only: no architecture, no security design. The target is an ambitious Phase I that a small team can realistically build in **one month**. Sources are the [Product vision (v2)](Product%20vision%20-%20the%20farm%20network%20app.md), the [Local food marketplace software landscape](Local%20food%20marketplace%20software%20landscape.md) report and its notes, plus a direct look at [LocalHarvest](https://www.localharvest.org/) and [Local Food Marketplace](https://home.localfoodmarketplace.com/).*
 
 ---
