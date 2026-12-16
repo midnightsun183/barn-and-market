@@ -20,9 +20,9 @@ jobs:
       - run: pnpm check
       # Fails if someone changed a migration without regenerating the types.
       - run: pnpm db:types && git diff --exit-code packages/db/src/types.ts
-      # Builds the site for Cloudflare and bundles the worker without uploading it.
+      # Cloudflare's own build and deploy commands, without uploading anything.
       - run: pnpm --filter @bam/web cf:build
-      - run: pnpm --filter @bam/web exec wrangler deploy --dry-run --outdir .wrangler/dry-run
+      - run: pnpm --filter @bam/web cf:deploy --dry-run
         env:
           WRANGLER_SEND_METRICS: "false"
   # Race tests need a database with several connections. Set TEST_DATABASE_URL to a

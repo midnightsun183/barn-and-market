@@ -103,10 +103,8 @@ if (process.argv.includes("--worker")) {
   const built = await new Promise((done) => run(["node_modules/@opennextjs/cloudflare/dist/cli/index.js", "build"], webFolder).on("exit", done));
   if (built !== 0) process.exit(1);
   const vars = Object.entries(env).filter(([k]) => /^(APP_SECRET|CRON_SECRET|TEAM_EMAIL|SITE_URL|SITE_ENV|SUPABASE_SECRET_KEY|NEXT_PUBLIC_\w+)$/.test(k)).flatMap(([k, v]) => ["--var", `${k}:${v}`]);
-  web = spawn(process.execPath, ["node_modules/wrangler/bin/wrangler.js", "dev", "--port", "3000", "--test-scheduled", ...vars], {
-    cwd: webFolder, stdio: "inherit", // Local Hyperdrive insists on a password. The local database accepts any.
-    env: { ...env, CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: DATABASE_URL.replace("postgres@", "postgres:local@") },
-  });
+  // The database address comes from "localConnectionString" in wrangler.jsonc.
+  web = spawn(process.execPath, ["node_modules/wrangler/bin/wrangler.js", "dev", "--port", "3000", "--test-scheduled", ...vars], { cwd: webFolder, stdio: "inherit", env });
 } else {
   web = run(["node_modules/next/dist/bin/next", process.argv.includes("--built") ? "start" : "dev"], webFolder);
 }

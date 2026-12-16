@@ -39,6 +39,11 @@ describe("worker settings", () => {
     expect(wrangler.preview_urls).toBe(false);
   });
 
+  it("gives Hyperdrive a local-only database address, which the deploy step needs", () => {
+    // Only this computer's `pnpm dev:local` database. A real address here would put a password in git.
+    expect(new URL(wrangler.hyperdrive[0].localConnectionString).host).toBe("127.0.0.1:5433");
+  });
+
   it("points the self-reference at this worker", () => {
     expect(wrangler.services[0].service).toBe(wrangler.name);
   });

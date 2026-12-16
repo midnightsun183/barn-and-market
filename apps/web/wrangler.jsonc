@@ -10,7 +10,12 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "barn-and-market" }],
   // Pooled connections to Supabase. Create it, then paste its id here (README, "Go live").
-  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "PASTE_HYPERDRIVE_ID" }],
+  // localConnectionString is the database from `pnpm dev:local`, used only on your own
+  // computer. The deploy step needs one too, though it never connects. Never put a real
+  // database here.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "PASTE_HYPERDRIVE_ID", "localConnectionString": "postgres://postgres:local@127.0.0.1:5433/postgres" },
+  ],
   // Times are UTC. Each schedule needs a job in lib/schedule.ts; a test checks.
   "triggers": { "crons": ["* * * * *", "20 8 * * *"] },
   "vars": { "SITE_ENV": "production" },
