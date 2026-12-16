@@ -18,8 +18,9 @@ A website (and later a phone app) that connects small and family farms, backyard
 
 ## Phase plan
 
-**Current plan: [`PHASE-1-PLAN.md`](PHASE-1-PLAN.md). How it is built: [`PHASE-1-ENGINEERING.md`](PHASE-1-ENGINEERING.md). Follow-up work: [`../TODOS.md`](../TODOS.md).** Updated December 14, 2026 after the plan review.
+**Current plan: [`PHASE-1-PLAN.md`](PHASE-1-PLAN.md). How it is built: [`PHASE-1-ENGINEERING.md`](PHASE-1-ENGINEERING.md). Follow-up work: [`../TODOS.md`](../TODOS.md).** Updated December 14, 2026 after the plan review, and December 16, 2026 for Release 1 and the move to Cloudflare.
 
+- **Status (December 16, 2026):** Release 1 (find farms) is built and tested on a local computer. It isn't live; launch waits on accounts, legal terms, USDA permission and the final name.
 - **Phase I is a US website only:** a mobile-first, installable web app (PWA). The Expo (React Native) iOS/Android app is Phase 2.
 - **No online payments in Phase I.** Shoppers reserve or join a CSA on the site and pay the farm directly (cash, PayPal or whatever the farm accepts). Stripe, payouts and our fee are Phase 2.
 - **Worldwide is the long-term goal;** the US comes first. Tompkins County, NY in the mockups is placeholder text.
@@ -28,7 +29,7 @@ A website (and later a phone app) that connects small and family farms, backyard
 - **Stock** is counted per pickup date and can repeat weekly. Outside inventory apps come in Phase 2 and 3.
 - **Stock shown on a page updates on reload,** and is always checked at checkout.
 - **Market organizer tools** are in Release 3, after its other features.
-- **Testing** uses Supabase and Vercel preview environments, not Docker.
+- **Testing** uses Supabase test databases and the local PGlite database, not Docker.
 - The app plugs in later through one monorepo, a shared domain package, a small `/api/v1` that starts in Release 3, one Supabase Auth project, and a sync-ready schema (client UUIDs, soft deletes, `updated_at`, `seller_account_id`, append-only ledgers).
 - Deferred from Phase I: online payments, gift cards, text-to-order inbox, SNAP, wallet / large prepaid programs, offline card payments, full analytics, paperwork features (phase 2).
 - Technical detail: `research/Website-only Phase I - features and technical spec.md`. Where it disagrees with `PHASE-1-PLAN.md`, the plan wins.
@@ -37,9 +38,10 @@ A website (and later a phone app) that connects small and family farms, backyard
 
 | Area | Choice |
 |---|---|
-| Web | Next.js (App Router) on **Vercel** |
+| Web | Next.js (App Router) on **Cloudflare Workers** (OpenNext adapter), database through Hyperdrive. Corey chose this over Vercel on December 16, 2026. |
 | Database and auth | **Supabase** (Postgres + PostGIS), no Realtime in Phase I; sign-in with **email and Google** |
-| DNS | **Cloudflare**, website records **DNS-only**. Don't proxy Vercel through Cloudflare. |
+| DNS | **Cloudflare** |
+| Local development | `pnpm dev:local`: PGlite (Postgres and PostGIS in Node) and a stand-in for sign-in, so no accounts or Docker |
 | Payments (Phase 2) | Stripe Connect as the starting point; PayPal and other processors to be reviewed |
 | Maps | MapLibre GL JS + Protomaps PMTiles on Cloudflare R2 |
 | SMS | Twilio |

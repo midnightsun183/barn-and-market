@@ -47,3 +47,8 @@ desktop.ini
 .local/
 .gstack/
 apps/web/public/map-worker.mjs
+
+# Cloudflare build output and local secrets
+.open-next/
+.wrangler/
+.dev.vars*

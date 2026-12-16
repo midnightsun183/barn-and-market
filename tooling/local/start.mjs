@@ -4,6 +4,10 @@
 //   a stand-in for Supabase sign-in on port 54321. The code is always 123456.
 //   Next.js on port 3000
 //
+//   --worker  builds the site for Cloudflare and runs it in Cloudflare's own runtime
+//             (workerd) instead of Next.js. Slower to start; use it before deploying.
+//             Visit /__scheduled?cron=*+*+*+*+* to run a scheduled job.
+//
 // Only for trying things out. None of this is part of the deployed site.
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
@@ -20,7 +24,7 @@ if (process.argv.includes("--fresh")) await rm(data, { recursive: true, force: t
 await mkdir(data, { recursive: true });
 const pg = await createPglite(data);
 const DATABASE_URL = "postgres://postgres@127.0.0.1:5433/postgres?sslmode=disable";
-const socket = new PGLiteSocketServer({ db: pg, port: 5433, host: "127.0.0.1", maxConnections: 20 });
+const socket = new PGLiteSocketServer({ db: pg, port: 5433, host: "127.0.0.1", maxConnections: 200 });
 await socket.start();
 // Everything goes through the socket, which keeps one person's transaction apart from another's.
 const sql = new pgClient.Pool({ connectionString: DATABASE_URL, max: 1 });
@@ -75,7 +79,7 @@ const auth = createServer(async (req, res) => {
 await new Promise((done) => auth.listen(54321, "127.0.0.1", done));
 
 const env = {
-  ...process.env, DATABASE_URL, DATABASE_POOL: "1", APP_SECRET: "local-only", CRON_SECRET: "local-only", TEAM_EMAIL: "team@example.test",
+  ...process.env, DATABASE_URL, SITE_ENV: "development", DATABASE_POOL: "1", APP_SECRET: "local-only", CRON_SECRET: "local-only", TEAM_EMAIL: "team@example.test",
   SITE_URL: process.env.SITE_URL ?? "http://localhost:3000",
   NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "local", SUPABASE_SECRET_KEY: "local",
 };
@@ -93,7 +97,19 @@ if (admin) {
 const webFolder = join(root, "apps", "web");
 await new Promise((done) => run(["copy-map-worker.mjs"], webFolder).on("exit", done));
 // Started directly, not through pnpm, so that stopping this stops it too.
-const web = run(["node_modules/next/dist/bin/next", process.argv.includes("--built") ? "start" : "dev"], webFolder);
+let web;
+if (process.argv.includes("--worker")) {
+  if (process.platform === "win32") console.warn("Building for Cloudflare isn't fully supported on Windows. If it fails, use WSL.");
+  const built = await new Promise((done) => run(["node_modules/@opennextjs/cloudflare/dist/cli/index.js", "build"], webFolder).on("exit", done));
+  if (built !== 0) process.exit(1);
+  const vars = Object.entries(env).filter(([k]) => /^(APP_SECRET|CRON_SECRET|TEAM_EMAIL|SITE_URL|SITE_ENV|SUPABASE_SECRET_KEY|NEXT_PUBLIC_\w+)$/.test(k)).flatMap(([k, v]) => ["--var", `${k}:${v}`]);
+  web = spawn(process.execPath, ["node_modules/wrangler/bin/wrangler.js", "dev", "--port", "3000", "--test-scheduled", ...vars], {
+    cwd: webFolder, stdio: "inherit", // Local Hyperdrive insists on a password. The local database accepts any.
+    env: { ...env, CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: DATABASE_URL.replace("postgres@", "postgres:local@") },
+  });
+} else {
+  web = run(["node_modules/next/dist/bin/next", process.argv.includes("--built") ? "start" : "dev"], webFolder);
+}
 const stop = async () => {
   web.kill();
   auth.close();

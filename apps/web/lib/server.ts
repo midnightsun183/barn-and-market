@@ -2,6 +2,7 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import { createDatabase, type Database } from "@bam/db";
 import { ensureProfile, execute, getMe, type CommandOf, type Person, type Result, type Services } from "@bam/domain";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies, headers } from "next/headers";
@@ -14,8 +15,26 @@ function need(name: string): string {
   return value;
 }
 
+export const onWorkers = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
 const globals = globalThis as { bamDb?: Database };
-export const db = (): Database => (globals.bamDb ??= createDatabase(need("DATABASE_URL"), Number(process.env.DATABASE_POOL ?? 5)));
+/**
+ * Where the database connection comes from:
+ *
+ *   Cloudflare:  request --> its own pool (closed after each use) --> Hyperdrive --> Supabase
+ *                Hyperdrive keeps the real connections open. A Worker can't reuse a
+ *                connection opened by an earlier request, so pools never outlive one.
+ *   Elsewhere:   every request --> one shared pool --> DATABASE_URL
+ */
+const requestPools = new WeakMap<object, Database>();
+function workerDatabase(): Database {
+  const { env, ctx } = getCloudflareContext() as unknown as { env: { HYPERDRIVE?: { connectionString: string } }; ctx: object };
+  if (!env.HYPERDRIVE) throw new Error("The HYPERDRIVE binding is missing. See wrangler.jsonc.");
+  let database = requestPools.get(ctx);
+  if (!database) requestPools.set(ctx, (database = createDatabase(env.HYPERDRIVE.connectionString, 3, { maxUses: 1 })));
+  return database;
+}
+export const db = (): Database =>
+  onWorkers ? workerDatabase() : (globals.bamDb ??= createDatabase(need("DATABASE_URL"), Number(process.env.DATABASE_POOL ?? 5)));
 export const services = (): Services => ({ db: db(), secret: need("APP_SECRET"), log: (entry) => console.log(JSON.stringify(entry)) });
 
 export async function supabase() {
@@ -75,6 +94,7 @@ export async function finishSignIn(next: string): Promise<never> {
 /** Identifies a visitor for limits without storing their IP address. */
 export async function clientKey(): Promise<string> {
   const h = await headers();
-  const ip = h.get("x-vercel-forwarded-for") ?? h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0] ?? "unknown";
+  // Cloudflare sets cf-connecting-ip itself, so a visitor can't fake it. The others are for local runs.
+  const ip = h.get("cf-connecting-ip") ?? (onWorkers ? null : (h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0])) ?? "unknown";
   return createHmac("sha256", need("APP_SECRET")).update(ip.trim()).digest("hex").slice(0, 32);
 }

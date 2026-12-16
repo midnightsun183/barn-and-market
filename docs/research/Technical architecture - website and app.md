@@ -1,6 +1,8 @@
 # Technical architecture: [AppName] website and companion app
 
 > **Updated December 14, 2026:** [PHASE-1-PLAN.md](../PHASE-1-PLAN.md) replaces this document's scope, payments and schedule. Phase 1 is a US website with no online payments. Apps and payments are Phase 2. [PHASE-1-ENGINEERING.md](../PHASE-1-ENGINEERING.md) replaces its permission model, stock model, package layout, API timing and live updates, so the diagrams below are out of date.
+>
+> **Updated December 16, 2026:** the website runs on Cloudflare Workers, not Vercel, and its scheduled jobs are Worker cron triggers. See [PHASE-1-ENGINEERING.md](../PHASE-1-ENGINEERING.md) section 17. Mentions of Vercel below are history.
 
 *Working name: **[AppName]** (placeholder; Barn & Market is the current lead). Drafted December 13, 2026. Covers the 33 Phase I features in the [Feature outline - Phase I MVP](Feature%20outline%20-%20Phase%20I%20MVP.md) and the constraints in the [Product vision](Product%20vision%20-%20the%20farm%20network%20app.md). Starting stack, as requested: **Cloudflare, Vercel and Supabase, with email and Google sign-in**. Alternatives appear only where something clearly fits better, with the reason.*
 

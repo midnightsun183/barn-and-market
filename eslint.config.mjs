@@ -7,7 +7,7 @@ const write = { name: "@bam/db", importNames: ["write"], message: "Only domain c
 const admin = { name: "@/lib/server", importNames: ["supabaseAdmin"], message: "Only for deleting accounts and finding where to email someone." };
 
 export default tseslint.config(
-  { ignores: ["**/node_modules/**", "**/.next/**", "**/next-env.d.ts", "packages/db/src/types.ts", "apps/web/public/**", ".local/**", "docs/**"] },
+  { ignores: ["**/node_modules/**", "**/.next/**", "**/next-env.d.ts", "**/.open-next/**", "**/.wrangler/**", "packages/db/src/types.ts", "apps/web/public/**", ".local/**", "docs/**"] },
   ...tseslint.configs.recommended,
   { files: ["packages/**/*.ts"], rules: { "no-restricted-imports": ["error", { patterns: [{ group: ["**/apps/**", "@bam/web*", "next", "next/*", "react"], message: "Packages can't depend on the website." }] }] } },
   { files: ["packages/domain/src/{queries,rules,notices,usda}/**/*.ts", "apps/web/**/*.{ts,tsx}", "tooling/**/*.ts"], rules: { "no-restricted-imports": ["error", { paths: [write, admin] }] } },

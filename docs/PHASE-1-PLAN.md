@@ -1,6 +1,6 @@
 # Barn & Market: Phase 1 plan
 
-*Written December 14, 2026 after a full plan review with Corey. Where this document and the older research docs disagree, this one wins. Items marked **[REVIEW]** are proposals that Corey has not confirmed yet. How it is built: [PHASE-1-ENGINEERING.md](PHASE-1-ENGINEERING.md).*
+*Written December 14, 2026 after a full plan review with Corey. Updated December 16, 2026: Release 1 is built but not live, and the website now runs on Cloudflare instead of Vercel. Where this document and the older research docs disagree, this one wins. Items marked **[REVIEW]** are proposals that Corey has not confirmed yet. How it is built: [PHASE-1-ENGINEERING.md](PHASE-1-ENGINEERING.md).*
 
 ## 1. Summary
 
@@ -27,13 +27,14 @@ iOS and Android apps, online payments and other countries are Phase 2.
 | 11 | App | Phase 2, with a task to revisit how it works offline. |
 | 12 | Who builds it? | Corey with Claude Code. |
 | 13 | Release plan | Three releases. |
+| 14 | Hosting (December 16) | Cloudflare Workers instead of Vercel. Cloudflare also serves DNS and the map tiles. Details in `PHASE-1-ENGINEERING.md` section 17. |
 
 ### Dream state delta
 
 ```
-TODAY                  END OF PHASE 1                    12-MONTH IDEAL
-Docs and mockups  -->  US directory, real reservations,  Dense local areas with something
-                       CSA sign-ups, Restock             always fresh, payments, apps,
+DECEMBER 16, 2026      END OF PHASE 1                    12-MONTH IDEAL
+Release 1 built,  -->  US directory, real reservations,  Dense local areas with something
+not yet live           CSA sign-ups, Restock             always fresh, payments, apps,
                                                          first countries beyond the US
 ```
 
@@ -45,11 +46,13 @@ Still missing after Phase 1: revenue, apps, other countries, and proof that a lo
 
 Dates are estimates that assume an early January start. The "move on when" numbers are **[REVIEW]** starting points.
 
-| Release | Target | Move on when |
-|---|---|---|
-| **1. Find farms** | mid-February 2027 | 25 farms have claimed pages |
-| **2. Reserve and join** | mid-April 2027 | 10 farms update stock weekly and 50 pickups are completed |
-| **3. Grow the network** | mid-June 2027; market organizer tools may follow by mid-July | Results set the Phase 2 order |
+| Release | Target | Move on when | Status (December 16, 2026) |
+|---|---|---|---|
+| **1. Find farms** | mid-February 2027 | 25 farms have claimed pages | Built and tested on a local computer. Not live. |
+| **2. Reserve and join** | mid-April 2027 | 10 farms update stock weekly and 50 pickups are completed | Not started |
+| **3. Grow the network** | mid-June 2027; market organizer tools may follow by mid-July | Results set the Phase 2 order | Not started |
+
+Release 1 can't go live until its accounts, legal terms, USDA permission and final name are in place: `TODOS.md` items 1, 2, 3a, 3b and 3h.
 
 **Recruiting:** the directory covers the US, but personal recruiting should focus on one or two areas **[REVIEW: which ones?]**. Seeded pages fill a map. They cannot update stock or accept a reservation, so only claimed, active sellers count toward the targets.
 
@@ -102,6 +105,8 @@ Offline queue (Rel. 3) --+    commands, the       (browsers can only read)
    via /api/v1           |    only writer
 Scheduled jobs ----------+         |
                                    +--> notices --> Resend, Twilio
+Hosting: Cloudflare Workers runs the website and scheduled jobs;
+         Cloudflare Hyperdrive pools its database connections
 Map tiles and photos: Cloudflare R2 (photos still open, section 15)
 Phase 2: apps through /api/v1, payments
 ```
@@ -302,7 +307,7 @@ All are critical gaps until built and tested as described.
 
 ## 8. Testing
 
-Tests run on temporary Supabase databases and Vercel previews. Use a fixed clock and fake Twilio and Resend. The full path list is in `PHASE-1-ENGINEERING.md` section 9.
+Tests run on temporary Supabase databases and the local PGlite database. Use a fixed clock and fake Twilio and Resend. The full path list is in `PHASE-1-ENGINEERING.md` section 9.
 
 | Area | Must pass before release |
 |---|---|
@@ -330,7 +335,7 @@ Tests run on temporary Supabase databases and Vercel previews. Use a fixed clock
 | Weekly email to everyone at once | Send in batches that can resume | |
 | Large photos on weak signal | Resize before upload and serve small sizes | Page usable within 3 seconds on slow 4G |
 
-Use Supabase's connection pooler, because serverless functions can exhaust database connections. At 10x traffic, map search slows first. At 100x, database connections do.
+The website reaches Supabase through Cloudflare Hyperdrive, which pools connections, because many short requests could otherwise exhaust the database's connection limit. At 10x traffic, map search slows first. At 100x, database connections do.
 
 ---
 
@@ -359,7 +364,7 @@ checks pass on preview --> merge --> database change --> deploy with feature off
 
 PROBLEM? --> turn feature off --> fixed? --> yes: investigate
                                     |
-                                    no --> restore previous Vercel version
+                                    no --> roll back to the previous Worker version
                                            (database stays: changes are compatible)
 ```
 
@@ -367,19 +372,21 @@ PROBLEM? --> turn feature off --> fixed? --> yes: investigate
 - Turn on point-in-time database recovery before Release 2, and practice one restore.
 - After each release, check sign-in, search, a farm page and one test reservation in the first 5 minutes. Check alerts and failed messages after an hour.
 
-### Before building starts
+### Before Release 1 goes live
+
+Building started December 14, 2026, so these now gate launch rather than code.
 
 1. Settle the product name and buy the domain. Changing public links later is hard.
 2. Confirm USDA data reuse and download a sample.
 3. Start text-message registration. Approval can take weeks.
 4. Talk to 5 to 10 farmers about reservations, direct payment and address privacy.
 5. Book the lawyer for Release 1 items.
-6. Set up Supabase Pro and Vercel Pro. Test databases and every-minute jobs need them.
-7. Set a monthly budget. The earlier estimate was $100 to $250 a month, and Phase 1 has no sales income.
+6. Set up Supabase Pro and Cloudflare Workers Paid ($5 a month). Test databases and server-drawn pages need them.
+7. Set a monthly budget. The earlier estimate was $100 to $250 a month, and Phase 1 has no sales income. Hosting now costs $5 a month on Cloudflare instead of about $20 per team member on Vercel Pro.
 
 ### Home page copy that no longer fits
 
-The approved design stays. These lines need new wording because they describe Phase 2 or placeholder details:
+Rewritten December 14, 2026 (`TODOS.md` item 3). Corey should still read the new wording. The approved design stays. These lines needed new wording because they describe Phase 2 or placeholder details:
 
 | Mockup text | Problem |
 |---|---|
@@ -406,7 +413,9 @@ The approved design stays. These lines need new wording because they describe Ph
 
 ## 13. What already exists
 
-No code. Reusable planning work: the approved home page design, the domain rules and API outline in the website spec, the competitor research, and the Phase 2 payment design from this review. There are no outdated code diagrams. The system diagrams in the two technical research docs still show Stripe and the app, so treat them as Phase 2 reference.
+Release 1 code (December 14 to 16, 2026): the website, the `domain` and `db` packages, a local setup that needs no accounts (`pnpm dev:local`), USDA and Census loading, and 138 automated tests. Where it differs from this plan is in `PHASE-1-ENGINEERING.md` sections 16 and 17.
+
+Reusable planning work: the approved home page design, the domain rules and API outline in the website spec, the competitor research, and the Phase 2 payment design from this review. The system diagrams in the two technical research docs still show Stripe, the app and Vercel, so treat them as Phase 2 reference.
 
 ## 14. Long-term view
 
@@ -422,6 +431,7 @@ No code. Reusable planning work: the approved home page design, the domain rules
 4. Are the blocked foods, 24-hour expiry and no-show limit right?
 5. Photos: Cloudflare R2 or Supabase Storage? Recommended: Supabase Storage for now, since it is one less service.
 6. Is mid-July acceptable for market organizer tools, with the rest of Release 3 in mid-June?
+7. **New, December 16:** `tooling/getrawmilk_scraper.py` copies GetRawMilk.com listings, including phone numbers, emails and addresses. Is that data meant for the directory? The sourcing rules allow only USDA data and links farms provide, GetRawMilk's terms haven't been checked, and section 5 proposes blocking raw milk in Phase 1.
 
 ## 16. Review summary
 
@@ -434,7 +444,7 @@ No code. Reusable planning work: the approved home page design, the domain rules
 | Security | 8 threats, 3 with high impact plus cross-account data access |
 | Edge cases | 12 documented |
 | Deployment | Feature switches, rollback and release gates added |
-| Open questions | 6, listed above |
+| Open questions | 7, listed above (one added December 16) |
 | Follow-up tasks | In `TODOS.md` |
 
 ## Sources

@@ -16,8 +16,8 @@ const resend = (key: string): EmailSender => ({
 });
 const printed: EmailSender = {
   async send(to, email) {
-    // A live site must never look as if it sent email when it can't.
-    if (process.env.VERCEL_ENV === "production") throw new Error("RESEND_API_KEY is missing");
+    // Only on this computer. Elsewhere a missing key must fail loudly, and claim codes must never reach a log.
+    if (process.env.SITE_ENV !== "development") throw new Error("RESEND_API_KEY is missing");
     console.log(`\n--- email to ${to}\n${email.subject}\n\n${email.text}\n---\n`);
   },
 };

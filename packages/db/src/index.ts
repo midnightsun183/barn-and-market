@@ -8,12 +8,28 @@ export type { DB } from "./types.ts";
 export type { Kysely, Transaction } from "kysely";
 export { sql } from "kysely";
 
-export function createDatabase(connectionString: string, max = 5): Database {
-  return new Kysely<DB>({
-    dialect: new PostgresDialect({
-      pool: new pg.Pool({ connectionString, max, connectionTimeoutMillis: 8_000, statement_timeout: undefined }),
-    }),
+/** Cloudflare's socket says this when it closes a connection on purpose. */
+const CLOSED_ON_PURPOSE = "This socket has been closed.";
+
+/**
+ * `maxUses: 1` closes each connection after one transaction. Cloudflare Workers need that:
+ * a connection opened for one visitor can't be used for the next.
+ *
+ * The error listener matters. A connection can fail while it waits unused (the database
+ * restarts, the network drops). The pool then replaces it, but with no listener Node
+ * treats the error as unhandled and stops the whole server.
+ */
+export function createPool(connectionString: string, max = 5, options: { maxUses?: number; log?: (entry: object) => void } = {}): pg.Pool {
+  const pool = new pg.Pool({ connectionString, max, maxUses: options.maxUses, connectionTimeoutMillis: 8_000 });
+  const log = options.log ?? ((entry) => console.warn(JSON.stringify(entry)));
+  pool.on("error", (error) => {
+    if (error.message !== CLOSED_ON_PURPOSE) log({ level: "warn", event: "db.connection_lost", message: error.message });
   });
+  return pool;
+}
+
+export function createDatabase(connectionString: string, max = 5, options: { maxUses?: number } = {}): Database {
+  return new Kysely<DB>({ dialect: new PostgresDialect({ pool: createPool(connectionString, max, options) }) });
 }
 
 // Settings are "set local", so they end with the transaction and can't leak to the

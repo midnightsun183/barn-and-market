@@ -10,9 +10,9 @@ Read `docs/PHASE-1-PLAN.md` (what and when) and `docs/PHASE-1-ENGINEERING.md` (h
 
 ## Status
 
-Release 1 (Find farms) is built and tested locally; nothing is deployed. Releases 2 and 3 aren't started. Differences from the plan are in `docs/PHASE-1-ENGINEERING.md` section 16. A `.git` folder already exists; don't re-initialize it.
+Release 1 (Find farms) is built and tested locally; nothing is deployed. The code is set up for Cloudflare Workers (December 16), but no Cloudflare account is connected yet. Releases 2 and 3 aren't started. Differences from the plan are in `docs/PHASE-1-ENGINEERING.md` sections 16 (as built) and 17 (Cloudflare). A `.git` folder already exists; don't re-initialize it.
 
-Run `pnpm dev:local` for the whole site with no accounts, and `pnpm check` before finishing any change. After editing a migration, run `pnpm db:types`.
+Run `pnpm dev:local` for the whole site with no accounts (`--worker` runs it in Cloudflare's runtime, on Linux or WSL), and `pnpm check` before finishing any change. After editing a migration, run `pnpm db:types`. After changing anything that runs on Cloudflare, also run `pnpm --filter @bam/web cf:build`.
 
 ## Folder map
 
@@ -20,11 +20,13 @@ Run `pnpm dev:local` for the whole site with no accounts, and `pnpm check` befor
 CLAUDE.md                 this file
 README.md                 short overview
 TODOS.md                  follow-up and Phase 2 work
-apps/web/                 website: pages, forms, sign-in, cron routes
+apps/web/                 website: pages, forms, sign-in, cron routes; worker.ts and wrangler.jsonc for Cloudflare
 apps/mobile/              reserved for Phase 2
 packages/domain/          rules, commands (the only writes), queries, notices, USDA parsing
 packages/db/              migrations, access rules, generated types, test database
-tooling/                  local setup (tooling/local), USDA and Census loading (tooling/usda-seed)
+tooling/                  local setup (tooling/local), USDA and Census loading (tooling/usda-seed),
+                          getrawmilk_scraper.py and its cache.sqlite3 (Corey's GetRawMilk.com export;
+                          not used by the site, open question in PHASE-1-PLAN.md section 15)
 docs/
   PHASE-1-PLAN.md         THE current plan: releases, product rules, errors
   PHASE-1-ENGINEERING.md  how it is built: permissions, data, tests, build order
@@ -53,11 +55,11 @@ The research docs use "[AppName]" or "Furrow" as placeholders; both mean this pr
 ## Stack
 
 - TypeScript everywhere; **Turborepo + pnpm** workspaces.
-- **Next.js** (App Router, RSC, Server Actions) on **Vercel**.
+- **Next.js** (App Router, RSC, Server Actions) on **Cloudflare Workers** through the OpenNext adapter (`apps/web/wrangler.jsonc`, `apps/web/worker.ts`). The database is reached through **Hyperdrive**, with a new connection set per request (`apps/web/lib/server.ts`). Scheduled jobs are Worker cron triggers listed in `apps/web/lib/schedule.ts`. Moved from Vercel on 2026-12-16.
 - **Supabase**: Postgres + PostGIS, Auth (email OTP/magic link + Google OAuth), RLS on every table. No Realtime in Phase I. Migrations via Supabase CLI.
-- Tailwind CSS + shadcn/ui; React Hook Form + Zod; TanStack Query if needed; **Kysely** with types generated from the database.
+- Tailwind CSS; plain forms with server actions and Zod (shadcn/ui and React Hook Form weren't needed for Release 1); **Kysely** with types generated from the database.
 - **MapLibre GL JS + Protomaps PMTiles** on Cloudflare R2, **Twilio** SMS, **Resend** + React Email, Cloudflare Turnstile, Serwist + IndexedDB (Dexie) for offline-lite.
-- **Cloudflare DNS-only** for the website. Never proxy Vercel through Cloudflare.
+- **Cloudflare** for DNS, hosting and map tiles. `SITE_ENV` (development | preview | production) replaces Vercel's environment flags. Don't add `export const runtime = "edge"`; Workers run the Node runtime.
 - **No cloud AI in Phase I.** Voice listing = the phone keyboard's own dictation + the rules-based parser in `packages/domain`.
 - Deferred to Phase 2: Stripe Connect and all online payments, Expo, PowerSync, Expo Push, Sign in with Apple, phone-code sign-in, on-device models.
 
@@ -65,7 +67,7 @@ The research docs use "[AppName]" or "Furrow" as placeholders; both mean this pr
 
 1. Monorepo with `apps/web` and a reserved, empty `apps/mobile`.
 2. Two packages: `packages/domain` (rules, commands, parser, notices) and `packages/db` (migrations, access rules, generated types). Business rules never live in pages. Nothing in `packages/` imports from `apps/`; enforce with a lint boundary rule.
-3. Every write goes through a domain command (Zod input schema + explicit `allow` rule + one transaction) using the limited `app_writer` role. Browser roles can read through RLS but can't write to any table.
+3. Every write goes through a domain command (Zod input schema + explicit `allow` rule + one transaction) as the limited `app_writer` role. The site logs in as `app_server` and switches to `app_reader` or `app_writer` inside each transaction. Supabase's browser roles (`anon`, `authenticated`) have no table rights at all; every read goes through the server.
 4. `/api/v1` starts in Release 3 with only the endpoints the offline queue needs. It calls the same commands.
 5. Sign-in uses cookies. Bearer tokens come with the Phase 2 app. RLS uses `app.user_id()`, which the server sets for each transaction.
 6. Sync-ready schema: client-generated UUIDs, `updated_at` on every row, soft deletes, append-only stock history, `seller_account_id` on every seller-owned row.
@@ -94,15 +96,15 @@ The research docs use "[AppName]" or "Furrow" as placeholders; both mean this pr
 
 ## Conventions
 
-- Ask before installing dependencies, running `git` commands that change history, or creating cloud resources (Vercel, Supabase, Stripe, Twilio, Cloudflare).
+- Ask before installing dependencies, running `git` commands that change history, or creating cloud resources (Cloudflare, Supabase, Stripe, Twilio).
 - Never commit secrets; use `.env.local` and keep a `.env.example` up to date.
-- Tests: Vitest for units, permission and race tests against a temporary Supabase branch (no Docker), Playwright on a phone-sized viewport for seller flows.
+- Tests: Vitest for units and permission tests, on PGlite locally and on a Supabase test branch for race tests (`TEST_DATABASE_URL`); no Docker. Playwright on a phone-sized viewport is planned (`TODOS.md` 3e).
 - Keep docs in `docs/` current when a decision changes, especially `docs/PROJECT-INFO.md`.
 
 ## Next steps
 
-1. Finish the P1 items in `TODOS.md` and follow "Go live" in `README.md`. Corey creates the accounts.
+1. Finish the P1 items in `TODOS.md` and follow "Go live" in `README.md`. Corey creates the accounts (Supabase Pro, Cloudflare Workers Paid).
 2. Run the tests on a real Supabase branch. The race tests prove nothing on the local database, which has one connection.
 3. Release 2, in the order given in `docs/PHASE-1-ENGINEERING.md` section 12.
 
-Open decisions to raise with Corey before they block work: photos on R2 vs Supabase Storage, and the final product name (needed for domain and Twilio sender). oRPC vs ts-rest waits for Release 3.
+Open decisions to raise with Corey before they block work: photos on R2 vs Supabase Storage, the final product name (needed for domain and Twilio sender), and whether GetRawMilk.com data has any use (`docs/PHASE-1-PLAN.md` section 15). oRPC vs ts-rest waits for Release 3.

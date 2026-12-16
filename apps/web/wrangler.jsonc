@@ -1,0 +1,20 @@
+// Cloudflare Workers settings for the website. How to deploy: README.md, "Go live".
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "barn-and-market",
+  // Our wrapper around the generated Next.js worker. It adds the scheduled jobs.
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "barn-and-market" }],
+  // Pooled connections to Supabase. Create it, then paste its id here (README, "Go live").
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "PASTE_HYPERDRIVE_ID" }],
+  // Times are UTC. Each schedule needs a job in lib/schedule.ts; a test checks.
+  "triggers": { "crons": ["* * * * *", "20 8 * * *"] },
+  "vars": { "SITE_ENV": "production" },
+  // Version links would reach the live database with live secrets. Keep them off.
+  "preview_urls": false,
+  "observability": { "enabled": true },
+}

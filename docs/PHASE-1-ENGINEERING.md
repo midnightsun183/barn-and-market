@@ -1,6 +1,6 @@
 # Barn & Market: Phase 1 engineering plan
 
-*Written December 14, 2026 after an engineering review with Corey. `PHASE-1-PLAN.md` says what ships and when. This document says how it is built. Both win over the older research docs.*
+*Written December 14, 2026 after an engineering review with Corey. Updated December 16, 2026: sections 16 and 17 record what was built and the move to Cloudflare, and the sections they affect now describe the code as it is. `PHASE-1-PLAN.md` says what ships and when. This document says how it is built. Both win over the older research docs.*
 
 ## 1. Decisions
 
@@ -11,7 +11,7 @@
 | 3 | How is stock counted? | Per product and pickup date, with "repeat weekly". Outside inventory apps come in Phase 2-3. |
 | 4 | When is `/api/v1` built? | Release 3, only the endpoints the offline queue needs |
 | 5 | Code layout | The website plus two packages |
-| 6 | Where do tests run? | Supabase and Vercel preview environments. No Docker. |
+| 6 | Where do tests run? | Supabase test databases and the local PGlite database. No Docker. (Was Vercel previews; see section 17.) |
 | 7 | Live stock updates? | None. Pages update when the person reloads. Stock is always checked at checkout. |
 | 8 | Market organizer tools | Release 3, scheduled last |
 
@@ -26,19 +26,24 @@ Settled without a question, because one answer was clearly better:
 
 ```
 apps/
-  web/                 pages, forms, emails, styles, cron and webhook routes
-  mobile/              reserved, empty until Phase 2
+  web/                    pages, forms, emails, styles, cron routes
+    worker.ts             Cloudflare entry: the site plus scheduled jobs
+    wrangler.jsonc        Cloudflare settings: Hyperdrive, schedules
+  mobile/                 reserved, empty until Phase 2
 packages/
-  domain/              rules and commands; never imports from apps/
-    commands/          the only code that writes data
-    queries/           shared reads
-    rules/             order states, cutoffs, open now, address visibility
-    notices/           what to send, to whom, by which channel
-    parser/            "say it, type it, text it" (Release 3)
+  domain/                 rules and commands; never imports from apps/
+    commands/             the only code that writes data
+    queries/              shared reads
+    rules/                order states, cutoffs, open now, address visibility
+    notices/              what to send, to whom, by which channel
+    usda/                 USDA file parsing
+    parser/               "say it, type it, text it" (Release 3, not yet)
   db/
-    migrations/        hand-written SQL, including access rules
-    generated types    never edited by hand
-tooling/usda-seed/     USDA import
+    supabase/migrations/  hand-written SQL, including access rules
+    src/types.ts          generated from the database; never edited by hand
+tooling/
+  local/                  the whole site on one computer, no accounts
+  usda-seed/              USDA and Census loading
 ```
 
 A lint rule blocks `packages/` from importing `apps/`, and blocks pages from importing the write connection.
@@ -50,7 +55,7 @@ A lint rule blocks `packages/` from importing `apps/`, and blocks pages from imp
 ## 3. Reads and writes
 
 ```
-READ    page --> person's own permissions (RLS) --> only rows they may see
+READ    page --> server, as app_reader with the person's ID --> RLS --> only rows they may see
 
 WRITE   form / text message / offline queue / scheduled job
             |
@@ -65,11 +70,11 @@ WRITE   form / text message / offline queue / scheduled job
         typed result or named error
 ```
 
-- Remove insert, update and delete rights from Supabase's `anon` and `authenticated` roles on every table. New tables start with no access.
+- Supabase's `anon` and `authenticated` roles have no table rights at all; every read goes through the server. New tables start with no access.
 - `app_writer` gets only the tables and actions it needs. It cannot change the schema or skip access rules.
 - The service-role key is limited to the auth and storage admin tasks that require it.
 - A command can't be defined without an `allow` rule. Public commands must say so explicitly.
-- `app_writer` connects through the pooled connection, with prepared statements turned off. Its password is set separately in each environment.
+- The website logs in once, as `app_server`, and switches to `app_reader` or `app_writer` inside each transaction. On Cloudflare it connects through Hyperdrive. The role and the person's ID are set with `set local`, so nothing carries over to the next request. The password is set separately in each environment.
 
 **Why the original design was replaced:** it ran commands with the signed-in person's permissions. Reserving must lock and change the farm's stock, which a shopper shouldn't be able to edit. Supabase also lets browsers reach the database directly, so any write a person is allowed could skip our commands.
 
@@ -160,7 +165,7 @@ Put this diagram in a comment above the reserve command. Also add diagrams above
 
 A notice whose email provider confirms slowly could still be sent twice after a crash. That is acceptable for a reminder, so messages never contain one-time instructions that break when repeated.
 
-Every-minute jobs need Vercel Pro.
+Jobs are Worker cron triggers, listed in `apps/web/lib/schedule.ts` (section 17).
 
 ---
 
@@ -205,18 +210,18 @@ approved --> removed (the vendor's own page and stock are untouched)
 
 ```
 branch --> temporary Supabase database (sample data only)
-       --> Vercel preview site connected to it
+       --> preview site connected to it (not yet on Cloudflare; TODOS 3f)
        --> checks and tests --> fail: merge blocked
                             --> pass: merge, then the database is deleted
 ```
 
 | Environment | Database |
 |---|---|
-| Local coding | Shared Supabase development project |
+| Local coding | `pnpm dev:local` (PGlite, no accounts), or the shared Supabase development project |
 | Each branch | Temporary Supabase branch |
 | Production | Production project, recovery to any point turned on before Release 2 |
 
-- Needs Supabase Pro and Vercel Pro. A small branch database is about 1.3 cents an hour and isn't covered by Supabase's spend cap, so close unused branches and set a billing alert.
+- Needs Supabase Pro and Cloudflare Workers Paid. A small branch database is about 1.3 cents an hour and isn't covered by Supabase's spend cap, so close unused branches and set a billing alert.
 - Never copy production data into a test database.
 - Email and texts go to a fake sender everywhere except production.
 - Tests create their own farms and people, so runs don't interfere.
@@ -294,20 +299,20 @@ The last two tests list commands and tables automatically, so a new one fails un
 | Map and search | One location-indexed query serves both; groups pins; limits results |
 | Farm dashboard | Orders and items in one query |
 | Stock | Indexes on pickup date and product, and product and pickup date |
-| Public farm pages | Cached and refreshed when the farm makes a change; show "as of 9:42" |
+| Public farm pages | Cached and refreshed when the farm makes a change; show "as of 9:42". Not cached yet (section 16). |
 | Checkout, dashboard, private pages | Never cached |
 | Messages | Update on reload; new messages also trigger an email or text |
 | Photos | Resized before upload |
 
-No live database connections are kept open for visitors. The first limits at high traffic are map search and database connections.
+No live database connections are kept open for visitors. Hyperdrive pools the connections to Supabase. The first limits at high traffic are map search and database connections.
 
 ---
 
 ## 12. Build order
 
-**Before code:** Supabase Pro, Vercel Pro, development project, USDA data permission.
+**Before going live:** Supabase Pro, Cloudflare Workers Paid, development project, USDA data permission.
 
-**Release 1**
+**Release 1** (built December 14 to 16, 2026, except the preview environments in step 1: `TODOS.md` 3f)
 1. Website, two packages, lint rules, preview environments, automated checks
 2. Database roles, access rules, command wrapper, and the two "every role" tests
 3. Sign-in, profiles, seller accounts
@@ -333,9 +338,9 @@ Build step 2 of Release 1 before any feature. Everything else depends on it.
 
 ## 13. What already exists
 
-No code. Reused from the research docs: design mockups, table groupings, command list and parser design. Not reused: the permission model, the single stock count, the 10-package layout, live updates and the week-1 API.
+Release 1, described in sections 16 and 17. Reused from the research docs: design mockups, table groupings, command list and parser design. Not reused: the permission model, the single stock count, the 10-package layout, live updates and the week-1 API.
 
-**Outdated diagrams:** the request flow in the website spec (section 2.4) and the system overview in the technical architecture doc (section 1). Both show the old design.
+**Outdated diagrams:** the request flow in the website spec (section 2.4) and the system overview in the technical architecture doc (section 1). Both show the old design, and both put the website on Vercel.
 
 ## 14. Not in scope
 
@@ -346,7 +351,7 @@ No code. Reused from the research docs: design mockups, table groupings, command
 | Full public API and its documentation | No user until the apps |
 | Live updates | Corey chose reload plus a checkout check |
 | Market fees, stall maps, vendor applications with payment | Beyond the organizer tools approved for Release 3 |
-| Local database through Docker | Corey chose Supabase and Vercel |
+| Local database through Docker | Corey chose Supabase, with PGlite locally |
 
 ## 15. Review summary
 
@@ -386,8 +391,40 @@ Checked: 130 automated tests; every page; the sign-in, claim, edit, review, remo
 
 Not checked: a real Supabase project, real email, Google sign-in, a real USDA file, two people truly acting at once, iPhones, and screen readers. Browser journeys aren't automated yet.
 
+## 17. Hosting moved to Cloudflare (December 16, 2026)
+
+Corey chose Cloudflare Workers over Vercel. The site is the same Next.js app, run through the OpenNext adapter.
+
+```
+visitor --> Cloudflare (DNS + Worker "barn-and-market")
+               |
+               +-- fetch ------> Next.js (OpenNext) --+--> Hyperdrive --> Supabase Postgres
+               |                                      +--> Supabase Auth, Resend
+               +-- scheduled --> lib/schedule.ts --> /api/cron/notices  (every minute)
+                                                 --> /api/cron/nightly  (08:20 UTC)
+```
+
+| Before (Vercel) | Now (Cloudflare) | Why |
+|---|---|---|
+| One shared database pool per server | A pool per request, each connection closed after one use, through Hyperdrive | A Worker can't reuse a connection opened by another request. Hyperdrive keeps the real connections to Supabase open. |
+| `vercel.json` crons | Worker cron triggers in `wrangler.jsonc`, run by `worker.ts` | A job is still a signed request to `/api/cron/*`, so it runs the same code and checks. A test keeps the two schedule lists equal. |
+| `VERCEL_ENV` | `SITE_ENV` (development, preview, production) | Decides search-engine access, and whether email may be printed instead of sent |
+| `x-vercel-forwarded-for` | `cf-connecting-ip` | The visitor's address for rate limits. Cloudflare sets it, so visitors can't fake it. |
+| A preview site per branch | None yet | Cloudflare's branch previews would use the live database. See TODOS 3f. |
+
+Also changed:
+- Next.js 16.5.1 to 16.5.2, the lowest version the adapter accepts.
+- The database pool now has an error listener. Without one, a connection dropped while idle stopped a Node server. On Workers, the "socket has been closed" message from a connection closed on purpose is expected and not logged.
+- Next's AGENTS.md upgrade notes are switched off (`experimental.agentUpgrade: false`).
+
+Checked: 138 automated tests. A Cloudflare build and a dry-run deploy (2.1 MB compressed). The site run locally in Cloudflare's own runtime (`pnpm dev:local --worker`): every page; sign-in; claiming by emailed code; editing, including an error; admin; the map; both scheduled jobs; an unknown schedule failing loudly; and 220 requests, 40 at a time, with no errors.
+
+Not checked: a real deploy, real Hyperdrive to Supabase, and Workers' limits under real traffic. OpenNext's support for `proxy.ts` is marked experimental (TODOS 3g).
+
 ## Sources
 
 - [Supabase: branching](https://supabase.com/docs/guides/deployment/branching) and [branching costs](https://supabase.com/docs/guides/platform/manage-your-usage/branching)
 - [Supabase: connecting to Postgres](https://supabase.com/docs/guides/database/connecting-to-postgres)
-- [Vercel: scheduled job limits](https://vercel.com/docs/cron-jobs/usage-and-pricing)
+- [OpenNext for Cloudflare](https://opennext.js.org/cloudflare): [databases](https://opennext.js.org/cloudflare/howtos/db), [custom worker](https://opennext.js.org/cloudflare/howtos/custom-worker), [environment variables](https://opennext.js.org/cloudflare/howtos/env-vars)
+- [Cloudflare: Workers Builds settings](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/), [build image](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/), [branch builds](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/), [limits](https://developers.cloudflare.com/workers/platform/limits/)
+- [Cloudflare: Hyperdrive with Supabase](https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-database-providers/supabase/)

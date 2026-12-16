@@ -23,6 +23,7 @@ const config: NextConfig = {
   serverExternalPackages: ["pg"],
   poweredByHeader: false,
   agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [
       {

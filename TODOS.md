@@ -1,6 +1,6 @@
 # To do
 
-Follow-up work from the December 14, 2026 plan review. Details are in `docs/PHASE-1-PLAN.md`.
+Follow-up work from the December 14, 2026 plan review, updated December 16 after Release 1 was built and hosting moved to Cloudflare. Details are in `docs/PHASE-1-PLAN.md`.
 
 Priority: P1 = blocks a Phase 1 release, P2 = needed for Phase 2, P3 = later. Effort: S, M, L, XL.
 
@@ -32,7 +32,7 @@ Done December 14, 2026. Corey should still read the new wording on `/`, `/how-it
 ### 3b. Prove Release 1 on real services
 - **What:** Run the tests on a Supabase branch. Try a real USDA file without `--write`, then read 50 imported pages for leaked addresses or phone numbers. Send a real claim email. Test on an iPhone.
 - **Why:** The file's column names are from documentation, not a real file, and the local database can't test two people at once.
-- **Effort:** S. **Blocks:** Release 1. **Depends on:** Supabase and Vercel accounts, item 2.
+- **Effort:** S. **Blocks:** Release 1. **Depends on:** Supabase and Cloudflare accounts, item 2.
 
 ### 3c. Map tiles
 - **What:** Put a US Protomaps file on storage we control and set `NEXT_PUBLIC_TILES_URL`. Host the map's fonts and icons ourselves too; they now come from protomaps.github.io.
@@ -46,6 +46,23 @@ Done December 14, 2026. Corey should still read the new wording on `/`, `/how-it
 ### 3e. Automated browser tests
 - **What:** Turn the journeys checked by hand into Playwright tests that run with `pnpm dev:local`.
 - **Effort:** S. **Blocks:** Release 2.
+
+### 3f. A test site on Cloudflare
+- **What:** Make a second Supabase project for testing, its own Hyperdrive config, and either Cloudflare's Worker Previews pointed at it or a second Worker. Then turn on preview builds for branches.
+- **Why:** On Vercel every branch got a preview site on a temporary database. Cloudflare's branch previews would use the live database unless set up separately, so they are off for now (`preview_urls: false`, and "Enable Preview Builds" left off).
+- **Pros:** Changes can be tried on a real setup before they go live. **Cons:** A second database to pay for and keep migrated.
+- **Effort:** S. **Blocks:** Release 2, when reservations make mistakes costly. **Depends on:** 3b.
+
+### 3g. Keep an eye on the Cloudflare adapter
+- **What:** OpenNext runs `proxy.ts` on Workers as "experimental". Cloudflare now points new projects to vinext, its rebuild of Next.js on Vite. Re-check both at each Next.js upgrade; the adapter needs Next 16.5.2 or later.
+- **Why:** `proxy.ts` refreshes sign-in sessions. If an adapter update breaks it, people get signed out.
+- **Effort:** S each upgrade. **Watch for:** the adapter's release notes, and the site's sign-in in the first five minutes after a deploy.
+
+### 3h. Go live on Cloudflare
+- **What:** Follow "Go live" in `README.md`: Workers Paid, the Hyperdrive connection (its id goes in `apps/web/wrangler.jsonc`), the Worker's build settings and values, then the domain.
+- **Why:** The code is set up for Cloudflare, but no account is connected. Deploys fail until the Hyperdrive id is filled in, and the Worker's name must match `wrangler.jsonc`.
+- **Watch for:** Supabase's Direct connection may need IPv6. If creating the Hyperdrive connection fails, try Supabase's session pooler.
+- **Effort:** S. **Blocks:** Release 1. **Depends on:** a Supabase project; the final name and domain before launch.
 
 ## P2: Phase 2
 

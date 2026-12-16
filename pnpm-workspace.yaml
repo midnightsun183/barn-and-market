@@ -10,3 +10,4 @@ supportedArchitectures:
 onlyBuiltDependencies:
   - esbuild
   - sharp
+  - workerd
