@@ -14,7 +14,7 @@
   // computer. The deploy step needs one too, though it never connects. Never put a real
   // database here.
   "hyperdrive": [
-    { "binding": "HYPERDRIVE", "id": "PASTE_HYPERDRIVE_ID", "localConnectionString": "postgres://postgres:local@127.0.0.1:5433/postgres" },
+    { "binding": "HYPERDRIVE", "id": "2a7104fffd7f49ada6cc219876bf29dc", "localConnectionString": "postgres://postgres:local@127.0.0.1:5433/postgres" },
   ],
   // Times are UTC. Each schedule needs a job in lib/schedule.ts; a test checks.
   "triggers": { "crons": ["* * * * *", "20 8 * * *"] },
