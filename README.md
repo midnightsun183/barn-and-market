@@ -25,25 +25,54 @@ Sign in with any email. The code is always 123456. Emails are printed in the ter
 
 The site runs on Cloudflare Workers, through the OpenNext adapter. It reaches the database through Cloudflare Hyperdrive.
 
-1. Create a Supabase project and run the SQL files in `packages/db/supabase/migrations` in order (`supabase db push`).
-2. In the Supabase SQL editor, give the website its login: `alter role app_server with login password '...';`. Put that login in `DATABASE_URL` too; the seed tools below use it.
-3. In Supabase Auth, set up an email sender, add your site's `/auth/callback` address, and put `{{ .Token }}` in both the "Magic Link" and "Confirm signup" emails so they show a code.
-4. Connect the database to Cloudflare. Use Supabase's **Direct connection** string with the `app_server` login. Hyperdrive does the pooling, so don't use Supabase's poolers. Caching stays off, because what someone may read depends on who they are:
-   `pnpm --filter @bam/web exec wrangler hyperdrive create barn-and-market-db --caching-disabled --connection-string="postgres://app_server:...@db.<project>.supabase.co:5432/postgres"`
-   Paste the id it prints into `apps/web/wrangler.jsonc`.
-5. In Cloudflare, under Workers, connect this GitHub repository and set:
-   - Root directory: `apps/web`
-   - Build command: `pnpm cf:build`
-   - Deploy command: `pnpm cf:deploy`
-   - Build variables: every `NEXT_PUBLIC_` value from `.env.example`. They are built into the pages.
-   - Leave "Enable Preview Builds" off until there is a test database. Otherwise other branches deploy against live data.
+1. [X] Create a Supabase project and run the SQL files in `packages/db/supabase/migrations` in order, oldest first (`supabase db push`, or paste each file into the Supabase SQL editor).
+2. [X] Give the website its own database login. The SQL files create a user called `app_server`, but it can't sign in until you give it a password. Make up a **new** password just for this, using letters and numbers only (symbols break connection strings). It is not your Supabase account password or the database password you chose when creating the project. Keep it in your password manager. Then run this in the Supabase SQL editor:
+    `alter role app_server with login password 'YourNewPassword';`
+3. [X] Put that login in `DATABASE_URL` in `apps/web/.env.local`; `pnpm dev` and the seed tools use it. In Supabase, click **Connect**, choose **Direct connection**, and open the **.env** tab. Supabase never shows `app_server`, so change the start of the string yourself:
 
-   If the build log says `wrangler: not found`, the root directory isn't `apps/web` yet. The Worker's name must match `name` in `wrangler.jsonc`. It needs the Workers Paid plan ($5 a month): the free plan allows 10 ms of computing per request, which these pages exceed.
-6. Under the Worker's Settings, add each value from `.env.example` except `DATABASE_URL` and `SITE_ENV`. Mark the secret ones (`APP_SECRET`, `CRON_SECRET`, `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`) as secrets. Add the `NEXT_PUBLIC_` values here as well; the server reads them while running. Then add your domain under Domains & Routes.
-7. Load towns, then farms: `pnpm seed:towns <folder>` and `pnpm seed:usda <file> <directory> --write`. Both explain where to get the files.
-8. Make yourself an admin: sign in once, then `insert into admins (profile_id) select id from auth.users where email = '...';`.
-9. Point an uptime monitor at `/api/health`.
-10. Run the tests against a Supabase test branch with `TEST_DATABASE_URL=... pnpm test`. Only a real database can prove that two people acting at once are handled.
+    - Supabase shows: `postgresql://postgres:[YOUR-PASSWORD]@db.<project>.supabase.co:5432/postgres`
+    - You write: `postgresql://app_server:YourNewPassword@db.<project>.supabase.co:5432/postgres`
+
+    The direct address uses IPv6, which many home connections lack. If your computer can't reach it, use the **Session pooler** string in `.env.local` instead, with the user changed from `postgres.<project>` to `app_server.<project>` (keep the dot). Don't buy the IPv4 add-on. Cloudflare still gets the direct string in step 5.
+4. [ ] Set up sign-in emails in Supabase. People sign in by typing their email, getting a 6-digit code by email, and typing the code in. Supabase sends that email, so it needs three things. All are in the Supabase dashboard under **Authentication**.
+
+    1. [X] **Tell Supabase where your site lives.** Open **URL Configuration**. Set **Site URL** to `https://barnandmarket.com`. Under **Redirect URLs**, add `https://barnandmarket.com/auth/callback` and `http://localhost:3000/auth/callback` (the second one is for testing on your own computer). Supabase only sends people back to addresses on this list, which stops anyone from using your sign-in to bounce people to another site. Google sign-in needs it too.
+    2. [ ] **Make the emails show a code instead of a link.** Open **Emails**, then **Templates**. Edit two templates, **Magic Link** and **Confirm signup** (new people get the second one, returning people get the first). In each, replace the body with something like:
+
+        ```HTML
+        <h2>Your Barn & Market sign-in code</h2>
+        <p>Enter this code to sign in: <strong>{{ .Token }}</strong></p>
+        <p>It expires in one hour. If you didn't ask for it, you can ignore this email.</p>
+        ```
+
+        `{{ .Token }}` is where Supabase puts the code. Keep it exactly as written, braces included, and save each template. Also check that **Email OTP Length** is 6 (under **Sign In / Providers**, then **Email**), because the sign-in box takes 6 digits.
+    3. [ ] **Give Supabase a real email sender.** Supabase's built-in sender only sends 2 emails an hour, and only to people on your Supabase team, so other people can't sign in until this is done. You can skip it while you are the only tester. We use Resend (it also sends the site's other emails, `RESEND_API_KEY`):
+
+        1. [ ] Create a free account at resend.com. Under **Domains**, add a subdomain such as `mail.barnandmarket.com`. Resend lists a few DNS records. Add them in Cloudflare under your domain's **DNS** (Resend can add them for you if you sign in to Cloudflare from that page). Wait until Resend shows the domain as verified.
+        2. [ ] In Resend, open **Integrations**, click **Connect to Supabase**, choose this project and your domain, and set the sender to something like `Barn & Market <hello@mail.barnandmarket.com>`. Resend fills in Supabase's SMTP settings for you. (By hand, they are under **Authentication**, then **Emails**, then **SMTP Settings**.)
+        3. [ ] Check **Authentication**, then **Rate Limits**. With your own sender, Supabase allows about 30 emails an hour; raise it if more people will be signing in.
+        4. [ ] Test it: run the site, sign in with an email that isn't on your Supabase team, and check that a 6-digit code arrives.
+5. [ ] Connect the database to Cloudflare. Sign in first with `pnpm --filter @bam/web exec wrangler login`. Then run this as one line (it works in PowerShell too), with your `app_server` password and your project id from the Supabase address:
+    `pnpm --filter @bam/web exec wrangler hyperdrive create barn-and-market-db --caching-disabled --connection-string="postgres://app_server:YourNewPassword@db.<project>.supabase.co:5432/postgres"`
+
+    Use the **Direct connection** string: Hyperdrive does the pooling, so don't use Supabase's poolers. Caching stays off, because what someone may read depends on who they are. Paste the `id` it prints over `PASTE_HYPERDRIVE_ID` in `apps/web/wrangler.jsonc`.
+
+    If it says **"Invalid database credentials" (code 2013)**, Cloudflare reached the database but the login failed. Step 2 wasn't run, or the password doesn't match. Run `select rolname, rolcanlogin from pg_roles where rolname = 'app_server';` (it should show one row), run step 2 again with a fresh password, then retry. A `"wrangler" not found` line after that error is just pnpm repeating the failure.
+6. [ ] In Cloudflare, under Workers, connect this GitHub repository and set:
+
+    1. [X] Root directory: `apps/web`
+    2. [X] Build command: `pnpm cf:build`
+    3. [X] Deploy command: `pnpm cf:deploy`
+    4. [X] Build variables: every `NEXT_PUBLIC_` value from `.env.example`. They are built into the pages. Leave `NEXT_PUBLIC_TILES_URL` blank until the map is set up (`TODOS.md` 3c); without it, search shows a list instead of a map, at no cost.
+    5. [ ] Leave "Enable Preview Builds" off until there is a test database. Otherwise other branches deploy against live data.
+
+    If the build log says `wrangler: not found`, the root directory isn't `apps/web` yet. The Worker's name must match `name` in `wrangler.jsonc`. It needs the Workers Paid plan ($5 a month): the free plan allows 10 ms of computing per request, which these pages exceed.
+
+7. Under the Worker's Settings, add each value from `.env.example` except `DATABASE_URL` and `SITE_ENV`. Mark the secret ones (`APP_SECRET`, `CRON_SECRET`, `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`) as secrets. Add the `NEXT_PUBLIC_` values here as well; the server reads them while running. Then add your domain under Domains & Routes.
+8. Load towns, then farms: `pnpm seed:towns <folder>` and `pnpm seed:usda <file> <directory> --write`. Both explain where to get the files.
+9. Make yourself an admin: sign in once, then `insert into admins (profile_id) select id from auth.users where email = '...';`.
+10. Point an uptime monitor at `/api/health`.
+11. Run the tests against a Supabase test branch with `TEST_DATABASE_URL=... pnpm test`. Only a real database can prove that two people acting at once are handled.
 
 Before launch, finish the P1 items in `TODOS.md`.
 
