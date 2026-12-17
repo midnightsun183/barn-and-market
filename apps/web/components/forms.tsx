@@ -85,9 +85,10 @@ export function SignInForm({ next, failed }: { next: string; failed: boolean }) 
       {(s) =>
         s.step === "code" ? (
           <>
-            <p className="text-[15px] leading-normal">We sent a 6-digit code to <strong>{s.data?.email}</strong>.</p>
+            <p className="text-[15px] leading-normal">We sent a sign-in code to <strong>{s.data?.email}</strong>.</p>
             <Hidden name="step" value="code" /><Hidden name="next" value={next} /><Hidden name="email" value={s.data?.email ?? ""} />
-            <Field key="code" name="code" label="Your code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus />
+            {/* No maxLength: Supabase codes can be up to 10 digits, and a cap silently cut pasted codes short. */}
+            <Field key="code" name="code" label="Your code" inputMode="numeric" autoComplete="one-time-code" autoFocus />
             <Submit>Sign in</Submit>
             <p className="text-sm text-muted">No email? Check your spam folder, or <a href={`/sign-in?next=${encodeURIComponent(next)}`} className="link">start again</a>.</p>
           </>

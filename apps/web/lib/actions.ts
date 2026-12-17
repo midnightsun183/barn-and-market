@@ -38,8 +38,14 @@ export async function sendCode(_: FormState, form: FormData): Promise<FormState>
 export async function checkCode(_: FormState, form: FormData): Promise<FormState> {
   const email = String(form.get("email") ?? "");
   const again = (message: string): FormState => ({ step: "code", data: { email }, error: { ...authError(message), fields: { code: message } } });
-  const { error } = await (await supabase()).auth.verifyOtp({ email, token: String(form.get("code") ?? "").trim(), type: "email" });
-  if (error) return again(error.status && error.status < 500 ? "That code isn't right, or it has expired." : "We couldn't check the code. Please try again.");
+  // Supabase codes are 6 to 10 digits (Email OTP Length). Pasted codes can carry spaces.
+  const token = String(form.get("code") ?? "").replace(/\D/g, "");
+  if (!/^\d{6,10}$/.test(token)) return again("Please enter the code from the email.");
+  const { error } = await (await supabase()).auth.verifyOtp({ email, token, type: "email" });
+  if (error) {
+    console.error(JSON.stringify({ event: "sign_in_code_rejected", status: error.status, code: error.code, digits: token.length }));
+    return again(error.status && error.status < 500 ? "That code isn't right, or it has expired." : "We couldn't check the code. Please try again.");
+  }
   await finishSignIn(safeNext(form.get("next")));
   return {};
 }
