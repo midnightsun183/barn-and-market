@@ -3,10 +3,11 @@ import {
   createSeller, deleteAccount, requestClaimReview, requestRemoval, reviewClaim, reviewRemoval,
   sendContactMessage, startClaim, updateProfile, updateSeller, verifyClaim, type ErrorResult,
 } from "@bam/domain";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { sendWaitingEmail } from "./email.ts";
-import { safeNext } from "./safe-next.ts";
+import { AFTER_SIGN_IN, safeNext } from "./safe-next.ts";
 import { clientKey, finishSignIn, getPerson, run, supabase, supabaseAdmin } from "./server.ts";
 import { SITE_URL } from "./site.ts";
 
@@ -52,8 +53,16 @@ export async function checkCode(_: FormState, form: FormData): Promise<FormState
 
 export async function signInWithGoogle(form: FormData) {
   const next = safeNext(form.get("next"));
-  const { data, error } = await (await supabase()).auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${SITE_URL}/auth/callback?next=${encodeURIComponent(next)}` } });
-  redirect(error || !data.url ? "/sign-in?error=1" : data.url);
+  (await cookies()).set(AFTER_SIGN_IN.name, next, {
+    path: AFTER_SIGN_IN.path, maxAge: AFTER_SIGN_IN.maxAge, httpOnly: true, sameSite: "lax", secure: SITE_URL.startsWith("https:"),
+  });
+  // Exactly the address on Supabase's Redirect URLs list. Anything else sends people to the Site URL instead.
+  const { data, error } = await (await supabase()).auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${SITE_URL}/auth/callback` } });
+  if (error || !data.url) {
+    console.error(JSON.stringify({ event: "google_sign_in_failed", stage: "start", status: error?.status, code: error?.code }));
+    redirect(`/sign-in?error=1&next=${encodeURIComponent(next)}`);
+  }
+  redirect(data.url);
 }
 export async function signOut() {
   await (await supabase()).auth.signOut();
