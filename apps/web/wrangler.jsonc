@@ -18,9 +18,13 @@
   ],
   // Times are UTC. Each schedule needs a job in lib/schedule.ts; a test checks.
   "triggers": { "crons": ["* * * * *", "20 8 * * *"] },
-  // Not secret, so they live here. A deploy replaces the Worker's plain-text variables with
-  // these; keep_vars keeps the ones added in the dashboard (SITE_URL, EMAIL_FROM and so on).
-  "vars": { "SITE_ENV": "production", "GOOGLE_SIGN_IN": "1" },
+  // Not secret, so they live here, where a deploy can't erase them. keep_vars keeps any
+  // plain-text variables added in the dashboard (EMAIL_FROM, TEAM_EMAIL and so on).
+  // SITE_URL is where Google and email links send people back to; a test checks it.
+  "vars": { "SITE_ENV": "production", 
+  "SITE_URL": "https://barnandmarket.com", 
+  "EMAIL_FROM": "noreply@barnandmarket.com",
+  "GOOGLE_SIGN_IN": "1" },
   "keep_vars": true,
   // Version links would reach the live database with live secrets. Keep them off.
   "preview_urls": false,

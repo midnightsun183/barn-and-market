@@ -80,13 +80,13 @@ The site runs on Cloudflare Workers, through the OpenNext adapter. It reaches th
 
     If the build log says `wrangler: not found`, the root directory isn't `apps/web` yet. The Worker's name must match `name` in `wrangler.jsonc`. It needs the Workers Paid plan ($5 a month): the free plan allows 10 ms of computing per request, which these pages exceed.
 
-7. Under the Worker's Settings, add each value from `.env.example` except `DATABASE_URL` and `SITE_ENV`. Mark the secret ones (`APP_SECRET`, `CRON_SECRET`, `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`) as secrets. Add the `NEXT_PUBLIC_` values here as well; the server reads them while running. `SITE_ENV` and `GOOGLE_SIGN_IN` come from `apps/web/wrangler.jsonc`, which keeps the dashboard's other variables on each deploy (`keep_vars`). Then add your domain under Domains & Routes.
+7. Under the Worker's Settings, add each value from `.env.example` except `DATABASE_URL` and `SITE_ENV`. Mark the secret ones (`APP_SECRET`, `CRON_SECRET`, `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`) as secrets. Add the `NEXT_PUBLIC_` values here as well; the server reads them while running. `SITE_ENV`, `SITE_URL` and `GOOGLE_SIGN_IN` come from `apps/web/wrangler.jsonc`, which keeps the dashboard's other variables on each deploy (`keep_vars`). Then add your domain under Domains & Routes.
 8. Load towns, then farms: `pnpm seed:towns <folder>` and `pnpm seed:usda <file> <directory> --write`. Both explain where to get the files.
 9. Make yourself an admin: sign in once, then `insert into admins (profile_id) select id from auth.users where email = '...';`.
 10. Point an uptime monitor at `/api/health`.
 11. Run the tests against a Supabase test branch with `TEST_DATABASE_URL=... pnpm test`. Only a real database can prove that two people acting at once are handled.
 
-Before launch, finish the P1 items in `TODOS.md`.
+Before launch, finish the P1 items in `TODOS.md`. Everything left to do by hand, with checks, is in `docs/MANUAL-STEPS.md`.
 
 ## What's here
 
@@ -94,6 +94,7 @@ Before launch, finish the P1 items in `TODOS.md`.
 - `docs/PHASE-1-PLAN.md`: the current Phase 1 plan (start here)
 - `docs/PHASE-1-ENGINEERING.md`: how Phase 1 is built
 - `TODOS.md`: follow-up and Phase 2 work
+- `docs/MANUAL-STEPS.md`: the steps and checks Corey does by hand, in order
 - `docs/PROJECT-INFO.md`: decisions made so far (name, scope, stack, design rules)
 - `docs/research/`: product vision, Phase I feature outline, technical architecture, the website-only Phase I spec, and the competitor landscape (with notes)
 - `docs/design/`: approved home page mockups (draft 8). Open the HTML files in a browser.

@@ -8,6 +8,12 @@ const wrangler = JSON.parse(
     .replace(/,(\s*[}\]])/g, "$1"),
 );
 
+describe("wrangler.jsonc", () => {
+  it("sets the live site address, so sign-in and email links don't fall back to localhost", () => {
+    expect(wrangler.vars.SITE_URL).toMatch(/^https:\/\/[^/]+$/);
+  });
+});
+
 describe("scheduled jobs", () => {
   it("has a job for every schedule in wrangler.jsonc, and a schedule for every job", () => {
     expect(wrangler.triggers.crons.sort()).toEqual(Object.keys(JOBS).sort());

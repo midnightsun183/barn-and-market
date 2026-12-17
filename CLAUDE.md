@@ -28,6 +28,7 @@ tooling/                  local setup (tooling/local), USDA and Census loading (
                           getrawmilk_scraper.py and its cache.sqlite3 (Corey's GetRawMilk.com export;
                           not used by the site, open question in PHASE-1-PLAN.md section 15)
 docs/
+  MANUAL-STEPS.md         steps and checks Corey does by hand (accounts, dashboards, tests)
   PHASE-1-PLAN.md         THE current plan: releases, product rules, errors
   PHASE-1-ENGINEERING.md  how it is built: permissions, data, tests, build order
   PROJECT-INFO.md         decisions: name, scope, stack, design rules, sourcing rules
