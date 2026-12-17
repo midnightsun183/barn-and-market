@@ -52,6 +52,18 @@ The site runs on Cloudflare Workers, through the OpenNext adapter. It reaches th
         2. [ ] In Resend, open **Integrations**, click **Connect to Supabase**, choose this project and your domain, and set the sender to something like `Barn & Market <hello@mail.barnandmarket.com>`. Resend fills in Supabase's SMTP settings for you. (By hand, they are under **Authentication**, then **Emails**, then **SMTP Settings**.)
         3. [ ] Check **Authentication**, then **Rate Limits**. With your own sender, Supabase allows about 30 emails an hour; raise it if more people will be signing in.
         4. [ ] Test it: run the site, sign in with an email that isn't on your Supabase team, and check that a 6-digit code arrives.
+    4. [ ] **Turn on Google sign-in.** The "Continue with Google" button stays hidden until this is done.
+
+        1. [X] In the [Google Cloud console](https://console.cloud.google.com/), create a project (for example "Barn & Market"), then open **Google Auth Platform**.
+        2. [X] **Branding:** app name "Barn & Market", your support email, home page `https://barnandmarket.com`, privacy policy `https://barnandmarket.com/privacy`, terms `https://barnandmarket.com/terms`. Under **Authorized domains**, add `barnandmarket.com` and `<project>.supabase.co` (your project id from the Supabase address).
+        3. [X] **Audience:** choose **External**. While it says **Testing**, only the Google accounts you list under **Test users** can sign in, so add yours. Click **Publish app** when you go live. We only ask for name, email and picture, so Google doesn't need to review the app's access. Until Google verifies the branding (**Branding**, then **Verify branding**), its sign-in screen may name your Supabase address instead of Barn & Market.
+        4. [X] **Data Access:** keep only `openid`, `.../auth/userinfo.email` and `.../auth/userinfo.profile`. Don't add others.
+        5. [X] **Clients**, then **Create client**, type **Web application**. **Authorized JavaScript origins:** `https://barnandmarket.com` and `http://localhost:3000`. **Authorized redirect URIs:** the **Callback URL** shown on Supabase's Google page in the next step (`https://<project>.supabase.co/auth/v1/callback`). Copy the client ID and secret.
+        6. [X] In Supabase, open **Authentication**, then **Sign In / Providers**, then **Google**. Turn it on, paste the client ID and secret, and save. Leave "Skip nonce checks" off.
+        7. [X] Set `GOOGLE_SIGN_IN=1` in `apps/web/.env.local` and restart the site. Cloudflare gets it in step 7.
+        8. [ ] Test it: open `/sign-in?next=/sell`, click **Continue with Google**, choose your account, and check that you come back signed in. New people see the "What do you do?" page first, then `/sell`. Then sign out, sign in with a code sent to the same Gmail address, and check that you land in the same account (Supabase links them because Google has confirmed the address).
+
+        If Google shows "redirect_uri_mismatch", the redirect URI in substep 5 doesn't match Supabase's Callback URL exactly. If you land on `https://barnandmarket.com` instead of your own computer, `http://localhost:3000/auth/callback` is missing from Supabase's Redirect URLs (substep 1 of step 4).
 5. [ ] Connect the database to Cloudflare. Sign in first with `pnpm --filter @bam/web exec wrangler login`. Then run this as one line (it works in PowerShell too), with your `app_server` password and your project id from the Supabase address:
     `pnpm --filter @bam/web exec wrangler hyperdrive create barn-and-market-db --caching-disabled --connection-string="postgres://app_server:YourNewPassword@db.<project>.supabase.co:5432/postgres"`
 

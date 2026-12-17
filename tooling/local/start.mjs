@@ -2,6 +2,7 @@
 //
 //   PGlite (real Postgres + PostGIS, saved in .local/db) on port 5433
 //   a stand-in for Supabase sign-in on port 54321. The code is always 123456.
+//   "Sign in with Google" goes to a pretend Google page that asks for any email.
 //   Next.js on port 3000
 //
 //   --worker  builds the site for Cloudflare and runs it in Cloudflare's own runtime
@@ -43,7 +44,27 @@ const auth = createServer(async (req, res) => {
     let text = "";
     for await (const chunk of req) text += chunk;
     const body = text ? JSON.parse(text) : {};
-    const path = new URL(req.url, "http://x").pathname.replace("/auth/v1", "");
+    const url = new URL(req.url, "http://x");
+    const path = url.pathname.replace("/auth/v1", "");
+    // Pretend Google: pick an email, then come back to /auth/callback with a code, as Supabase does.
+    if (path === "/authorize" || path === "/authorize/done") {
+      const back = url.searchParams.get("redirect_to") ?? "";
+      if (!/^http:\/\/(localhost|127\.0\.0\.1):\d+\//.test(back)) return send(400, { message: "redirect_to must be a local address" });
+      if (path === "/authorize") {
+        const attr = (s) => s.replace(/[&"<>]/g, (c) => `&#${c.charCodeAt(0)};`);
+        return res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(`<!doctype html><meta name="viewport" content="width=device-width">
+<title>Pretend Google sign-in</title><body style="font-family:sans-serif;max-width:22rem;margin:3rem auto;padding:0 1rem">
+<h1 style="font-size:1.2rem">Pretend Google sign-in</h1><p>Local only (pnpm dev:local). Real Google is never contacted.</p>
+<form action="/auth/v1/authorize/done"><input type="hidden" name="redirect_to" value="${attr(back)}">
+<label>Email<br><input name="email" type="email" required value="google-user@example.test" style="width:100%;padding:.4rem"></label>
+<p><button>Continue</button> <a href="${attr(`${back}${back.includes("?") ? "&" : "?"}error=access_denied`)}">Cancel</a></p></form>`);
+      }
+      const email = (url.searchParams.get("email") ?? "").trim().toLowerCase();
+      if (!email.includes("@")) return send(400, { message: "email required" });
+      const { rows } = await sql.query("insert into auth.users (id, email) select gen_random_uuid(), $1 where not exists (select from auth.users where email = $1) returning id", [email]);
+      const id = rows[0]?.id ?? (await sql.query("select id from auth.users where email = $1", [email])).rows[0].id;
+      return res.writeHead(302, { location: `${back}${back.includes("?") ? "&" : "?"}code=${id}` }).end();
+    }
     if (path === "/otp") {
       const email = body.email.toLowerCase();
       await sql.query("insert into auth.users (id, email) select gen_random_uuid(), $1 where not exists (select from auth.users where email = $1)", [email]);
@@ -55,7 +76,8 @@ const auth = createServer(async (req, res) => {
       return body.token === "123456" && user ? send(200, session(user)) : send(403, { code: "otp_expired", message: "Token has expired or is invalid" });
     }
     if (path === "/token") {
-      const user = await byId(body.refresh_token);
+      // grant_type=refresh_token sends refresh_token; grant_type=pkce (Google's code) sends auth_code.
+      const user = await byId(body.refresh_token ?? body.auth_code);
       return user ? send(200, session(user)) : send(400, { code: "refresh_token_not_found", message: "Not found" });
     }
     if (path === "/user") {
@@ -82,6 +104,7 @@ const env = {
   ...process.env, DATABASE_URL, SITE_ENV: "development", DATABASE_POOL: "1", APP_SECRET: "local-only", CRON_SECRET: "local-only", TEAM_EMAIL: "team@example.test",
   SITE_URL: process.env.SITE_URL ?? "http://localhost:3000",
   NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "local", SUPABASE_SECRET_KEY: "local",
+  GOOGLE_SIGN_IN: "1",
 };
 const run = (args, cwd = root) => spawn(process.execPath, args, { cwd, env, stdio: "inherit" });
 if ((await sql.query("select 1 from seller_accounts limit 1")).rows.length === 0) {
