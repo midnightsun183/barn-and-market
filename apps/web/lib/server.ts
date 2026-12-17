@@ -85,6 +85,7 @@ export async function finishSignIn(next: string): Promise<never> {
     ? await execute(services(), ensureProfile, { type: "person", id: data.user.id, email: data.user.email }, { displayName: String(data.user.user_metadata.full_name ?? "").slice(0, 80) })
     : null;
   if (!result?.ok) {
+    console.error(JSON.stringify({ event: "sign_in_finish_failed", user: Boolean(data.user), email: Boolean(data.user?.email), code: result?.error.code }));
     await client.auth.signOut({ scope: "local" });
     redirect("/sign-in?error=1");
   }
