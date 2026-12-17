@@ -80,7 +80,7 @@ The site runs on Cloudflare Workers, through the OpenNext adapter. It reaches th
 
     If the build log says `wrangler: not found`, the root directory isn't `apps/web` yet. The Worker's name must match `name` in `wrangler.jsonc`. It needs the Workers Paid plan ($5 a month): the free plan allows 10 ms of computing per request, which these pages exceed.
 
-7. Under the Worker's Settings, add each value from `.env.example` except `DATABASE_URL` and `SITE_ENV`. Mark the secret ones (`APP_SECRET`, `CRON_SECRET`, `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`) as secrets. Add the `NEXT_PUBLIC_` values here as well; the server reads them while running. Then add your domain under Domains & Routes.
+7. Under the Worker's Settings, add each value from `.env.example` except `DATABASE_URL` and `SITE_ENV`. Mark the secret ones (`APP_SECRET`, `CRON_SECRET`, `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`) as secrets. Add the `NEXT_PUBLIC_` values here as well; the server reads them while running. `SITE_ENV` and `GOOGLE_SIGN_IN` come from `apps/web/wrangler.jsonc`, which keeps the dashboard's other variables on each deploy (`keep_vars`). Then add your domain under Domains & Routes.
 8. Load towns, then farms: `pnpm seed:towns <folder>` and `pnpm seed:usda <file> <directory> --write`. Both explain where to get the files.
 9. Make yourself an admin: sign in once, then `insert into admins (profile_id) select id from auth.users where email = '...';`.
 10. Point an uptime monitor at `/api/health`.

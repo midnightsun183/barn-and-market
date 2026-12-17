@@ -18,7 +18,10 @@
   ],
   // Times are UTC. Each schedule needs a job in lib/schedule.ts; a test checks.
   "triggers": { "crons": ["* * * * *", "20 8 * * *"] },
-  "vars": { "SITE_ENV": "production" },
+  // Not secret, so they live here. A deploy replaces the Worker's plain-text variables with
+  // these; keep_vars keeps the ones added in the dashboard (SITE_URL, EMAIL_FROM and so on).
+  "vars": { "SITE_ENV": "production", "GOOGLE_SIGN_IN": "1" },
+  "keep_vars": true,
   // Version links would reach the live database with live secrets. Keep them off.
   "preview_urls": false,
   "observability": { "enabled": true },

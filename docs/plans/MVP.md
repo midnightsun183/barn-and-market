@@ -28,37 +28,39 @@ mark it picked up
 
 No work here. Check that each still works during the walkthrough in T16.
 
-| Feature | IDs | Where |
-| --- | --- | --- |
-| Sign in with an emailed code | ACC-01 | `/sign-in` |
-| Google sign-in | ACC-04 | `/sign-in`. Code done December 16; the button shows once Google is set up (README, Go live, step 4, substep 4) and `GOOGLE_SIGN_IN=1` |
-| Stay signed in | ACC-09 | Cookies, refreshed by `apps/web/proxy.ts` |
-| Choose your role | ACC-07 | `/welcome` |
-| Change your name, delete your account | SET-01 (name only), ACC-12 | `/settings` |
-| Farm, stand and CSA pages | PRO-01 (no photos or hours yet), PRO-03 | `/s/[slug]` |
-| Create a page | | `/sell/new` |
-| Claim your farm | PRO-09 | `/claim`, `/claim/[slug]` |
-| Location, search, map, kind filter | DIS-01, DIS-02, DIS-03, DIS-04 | `/search`, home page |
-| Claim and removal review | ADM-01 (basic), ADM-03 | `/admin` |
-| Privacy, terms, "your data is yours", help, contact, pricing | PRV-01, PRV-03, HLP-01, HLP-02, HLP-03, PLN-03 | `/privacy`, `/terms`, `/your-data`, `/help`, `/contact`, `/pricing` |
-| Pages search engines can read | SEO-01 | `app/sitemap.ts`, `app/robots.ts` |
+| Feature                                                      | IDs                                            | Where                                                                                                                                     | Status      |
+| ------------------------------------------------------------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Sign in with an emailed code                                 | ACC-01                                         | `/sign-in`                                                                                                                              | Built       |
+| Google sign-in                                               | ACC-04                                         | `/sign-in`. Code done December 16; the button shows once Google is set up (README, Go live, step 4, substep 4) and `GOOGLE_SIGN_IN=1` | In progress |
+| Stay signed in                                               | ACC-09                                         | Cookies, refreshed by `apps/web/proxy.ts`                                                                                               | Built       |
+| Choose your role                                             | ACC-07                                         | `/welcome`                                                                                                                              |             |
+| Change your name, delete your account                        | SET-01 (name only), ACC-12                     | `/settings`                                                                                                                             | Built       |
+| Farm, stand and CSA pages                                    | PRO-01 (no photos or hours yet), PRO-03        | `/s/[slug]`                                                                                                                             | Built       |
+| Create a page                                                |                                                | `/sell/new`                                                                                                                             | Built       |
+| Claim your farm                                              | PRO-09                                         | `/claim`, `/claim/[slug]`                                                                                                             | Built       |
+| Location, search, map, kind filter                           | DIS-01, DIS-02, DIS-03, DIS-04                 | `/search`, home page                                                                                                                    | Built       |
+| Claim and removal review                                     | ADM-01 (basic), ADM-03                         | `/admin`                                                                                                                                | Built       |
+| Privacy, terms, "your data is yours", help, contact, pricing | PRV-01, PRV-03, HLP-01, HLP-02, HLP-03, PLN-03 | `/privacy`, `/terms`, `/your-data`, `/help`, `/contact`, `/pricing`                                                           | Built       |
+| Pages search engines can read                                | SEO-01                                         | `app/sitemap.ts`, `app/robots.ts`                                                                                                     | Built       |
 
 ## 3. MVP features to build
 
-| # | Feature | IDs | Used by | Where | Tasks |
-| --- | --- | --- | --- | --- | --- |
-| M1 | Products with a unit and a price | CAT-01, CAT-02 | Farmer | `/sell/[id]/products` | T1, T3, T9 |
-| M2 | Pickup times (date, hours, where) | FUL-01, PRO-04 | Farmer adds, shopper sees | `/sell/[id]/pickups`, farm page | T1, T3, T10, T12 |
-| M3 | How many are available for each pickup time | CAT-04, INV-01 | Farmer | `/sell/[id]/pickups/[pickupId]` | T1, T3, T11 |
-| M4 | "Reserve for pickup" on the farm page | ORD-01, PRO-05 | Shopper | `/s/[slug]` | T6, T12 |
-| M5 | Reserve form, with a note | ORD-01, ORD-07 | Shopper | `/s/[slug]/reserve/[pickupId]` | T4, T13 |
-| M6 | Pay the farm at pickup (a "how to pay" note) | Stands in for PAY-01 to PAY-04 | Farmer writes it, shopper reads it | `/sell/[id]`, `/orders/[id]` | T1, T3, T8, T14 |
-| M7 | Farm confirms, declines, marks picked up | FUL-05, ORD-05 | Farmer | `/sell/[id]/pickups/[pickupId]` | T4, T11 |
-| M8 | Pick and pack list | FUL-03, FUL-04 | Farmer | `/sell/[id]/pickups/[pickupId]` | T6, T11 |
-| M9 | Your reservations, with cancel | ORD-04, ORD-05, ORD-08 (cancel only) | Shopper | `/orders`, `/orders/[id]` | T4, T6, T14 |
-| M10 | Exact address shown only after the farm confirms | GRD-07, applied to every seller | Shopper | `/orders/[id]` | T1, T6, T14 |
-| M11 | An email at each step | COM-03, ORD-03 (no reminders) | Both | Notices job | T5, T15 |
-| M12 | Seller tabs and a "new reservations" count | ANA-01 (light) | Farmer | `/sell`, `/sell/[id]/*` | T8 |
+Status is one of: Not started, In progress, Done. Update it as tasks finish.
+
+| #   | Feature                                          | IDs                                  | Used by                            | Where                             | Tasks            | Status      |
+| --- | ------------------------------------------------ | ------------------------------------ | ---------------------------------- | --------------------------------- | ---------------- | ----------- |
+| M1  | Products with a unit and a price                 | CAT-01, CAT-02                       | Farmer                             | `/sell/[id]/products`           | T1, T3, T9       | Not started |
+| M2  | Pickup times (date, hours, where)                | FUL-01, PRO-04                       | Farmer adds, shopper sees          | `/sell/[id]/pickups`, farm page | T1, T3, T10, T12 | Not started |
+| M3  | How many are available for each pickup time      | CAT-04, INV-01                       | Farmer                             | `/sell/[id]/pickups/[pickupId]` | T1, T3, T11      | Not started |
+| M4  | "Reserve for pickup" on the farm page            | ORD-01, PRO-05                       | Shopper                            | `/s/[slug]`                     | T6, T12          | Not started |
+| M5  | Reserve form, with a note                        | ORD-01, ORD-07                       | Shopper                            | `/s/[slug]/reserve/[pickupId]`  | T4, T13          | Not started |
+| M6  | Pay the farm at pickup (a "how to pay" note)     | Stands in for PAY-01 to PAY-04       | Farmer writes it, shopper reads it | `/sell/[id]`, `/orders/[id]`  | T1, T3, T8, T14  | Not started |
+| M7  | Farm confirms, declines, marks picked up         | FUL-05, ORD-05                       | Farmer                             | `/sell/[id]/pickups/[pickupId]` | T4, T11          | Not started |
+| M8  | Pick and pack list                               | FUL-03, FUL-04                       | Farmer                             | `/sell/[id]/pickups/[pickupId]` | T6, T11          | Not started |
+| M9  | Your reservations, with cancel                   | ORD-04, ORD-05, ORD-08 (cancel only) | Shopper                            | `/orders`, `/orders/[id]`     | T4, T6, T14      | Not started |
+| M10 | Exact address shown only after the farm confirms | GRD-07, applied to every seller      | Shopper                            | `/orders/[id]`                  | T1, T6, T14      | Not started |
+| M11 | An email at each step                            | COM-03, ORD-03 (no reminders)        | Both                               | Notices job                       | T5, T15          | Not started |
+| M12 | Seller tabs and a "new reservations" count       | ANA-01 (light)                       | Farmer                             | `/sell`, `/sell/[id]/*`       | T8               | Not started |
 
 ## 4. Rules for the MVP
 
@@ -73,38 +75,38 @@ No work here. Check that each still works during the walkthrough in T16.
 9. **A farmer can't reserve from their own page.**
 10. **Reservation states.** One function, `canMove(from, to, by)`, checks every move. Final states: `picked_up`, `declined`, `cancelled`.
 
-| From | To | Who | Stock | Email |
-| --- | --- | --- | --- | --- |
-| (new) | `requested` | Shopper | Lowered | Farm: `reservation_new` |
-| `requested` | `confirmed` | Farm | | Shopper: `reservation_confirmed` |
-| `requested` | `declined` | Farm | Returned | Shopper: `reservation_declined` |
-| `requested` | `cancelled` | Shopper | Returned | Farm: `reservation_cancelled` |
-| `confirmed` | `picked_up` | Farm | | None |
+| From          | To            | Who                           | Stock    | Email                              |
+| ------------- | ------------- | ----------------------------- | -------- | ---------------------------------- |
+| (new)         | `requested` | Shopper                       | Lowered  | Farm: `reservation_new`          |
+| `requested` | `confirmed` | Farm                          |          | Shopper: `reservation_confirmed` |
+| `requested` | `declined`  | Farm                          | Returned | Shopper: `reservation_declined`  |
+| `requested` | `cancelled` | Shopper                       | Returned | Farm: `reservation_cancelled`    |
+| `confirmed` | `picked_up` | Farm                          |          | None                               |
 | `confirmed` | `cancelled` | Farm (for example, a no-show) | Returned | Shopper: `reservation_cancelled` |
-| `confirmed` | `cancelled` | Shopper | Returned | Farm: `reservation_cancelled` |
+| `confirmed` | `cancelled` | Shopper                       | Returned | Farm: `reservation_cancelled`    |
 
 ## 5. Not in the MVP
 
-| Left out | IDs | Instead, for now |
-| --- | --- | --- |
-| Card payments and payouts | PAY-01 to PAY-04 | Pay at pickup (rule 2) |
-| One cart across farms | ORD-02 | Reserve from one farm at a time |
-| Photos | IMG-01 to IMG-03 | Pages keep the letter tile. Where photos are stored (R2 or Supabase Storage) is still undecided. |
-| Weekly pickup schedules, order cutoffs, closed dates | CAT-14, FUL-08, FUL-09 | The farmer adds each pickup time (stretch S3 adds a "repeat 4 weeks" box) |
-| Pickup reminders, expiring unanswered requests | ORD-03 (reminders) | The farmer answers by hand; requests stay open until answered or the date passes |
-| Changing a reservation, removing single items | ORD-08, ORD-09 | Cancel and reserve again |
-| Messages | COM-01, COM-02 | The shopper can leave a note, including a phone number |
-| Favorites, back-in-stock alerts, weekly email | DIS-07, DIS-08, DIS-09 | |
-| In season now | DIS-06 | |
-| CSA shares | CSA-01 to CSA-09 | |
-| Restock (gardener lots) | GRD-01 to GRD-07 | |
-| Stand QR codes, sales log | POS-01 to POS-03 | |
-| Reviews | REV-01 to REV-03 | |
-| Voice and text listing | CAT-05, CAT-07 | |
-| Offline use, install to home screen | OFF-01 to OFF-05 | |
-| Inviting staff | TEAM-02 | Owner and staff memberships already work if added in the database |
-| Export your data | IMP-07 | |
-| Cancelling open reservations when an account or page is deleted | ACC-16 | Reservations stay, with the shopper's name copied onto them |
+| Left out                                                        | IDs                    | Instead, for now                                                                                 |
+| --------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------ |
+| Card payments and payouts                                       | PAY-01 to PAY-04       | Pay at pickup (rule 2)                                                                           |
+| One cart across farms                                           | ORD-02                 | Reserve from one farm at a time                                                                  |
+| Photos                                                          | IMG-01 to IMG-03       | Pages keep the letter tile. Where photos are stored (R2 or Supabase Storage) is still undecided. |
+| Weekly pickup schedules, order cutoffs, closed dates            | CAT-14, FUL-08, FUL-09 | The farmer adds each pickup time (stretch S3 adds a "repeat 4 weeks" box)                        |
+| Pickup reminders, expiring unanswered requests                  | ORD-03 (reminders)     | The farmer answers by hand; requests stay open until answered or the date passes                 |
+| Changing a reservation, removing single items                   | ORD-08, ORD-09         | Cancel and reserve again                                                                         |
+| Messages                                                        | COM-01, COM-02         | The shopper can leave a note, including a phone number                                           |
+| Favorites, back-in-stock alerts, weekly email                   | DIS-07, DIS-08, DIS-09 |                                                                                                  |
+| In season now                                                   | DIS-06                 |                                                                                                  |
+| CSA shares                                                      | CSA-01 to CSA-09       |                                                                                                  |
+| Restock (gardener lots)                                         | GRD-01 to GRD-07       |                                                                                                  |
+| Stand QR codes, sales log                                       | POS-01 to POS-03       |                                                                                                  |
+| Reviews                                                         | REV-01 to REV-03       |                                                                                                  |
+| Voice and text listing                                          | CAT-05, CAT-07         |                                                                                                  |
+| Offline use, install to home screen                             | OFF-01 to OFF-05       |                                                                                                  |
+| Inviting staff                                                  | TEAM-02                | Owner and staff memberships already work if added in the database                                |
+| Export your data                                                | IMP-07                 |                                                                                                  |
+| Cancelling open reservations when an account or page is deleted | ACC-16                 | Reservations stay, with the shopper's name copied onto them                                      |
 
 ## 6. Before you start
 
@@ -114,14 +116,14 @@ No work here. Check that each still works during the walkthrough in T16.
 
 **Patterns to copy.** All of these are already in Release 1:
 
-| What | How | Example to copy |
-| --- | --- | --- |
-| Every write | A domain command: Zod input, an `allow` rule and `run`, in one transaction (`packages/domain/src/command.ts`) | `createSeller` in `packages/domain/src/commands/sellers.ts` |
-| Every read | A query wrapped in `read(db, userId, ...)` so the access rules apply | `getSellerToEdit` in `packages/domain/src/queries/people.ts` |
-| Form to command | A server action in `apps/web/lib/actions.ts` that calls `run(command, input)`, then `after(sendWaitingEmail)` if the command queued an email | `beginClaim` |
-| Forms | `Form`, `Field`, `Submit` and `Hidden` in `apps/web/components/forms.tsx` show errors and keep typed values | `SellerForm` |
-| Emails | `addNotice(...)` inside the command, with a template in `packages/domain/src/notices/templates.ts` | `startClaim` and `claim_code` |
-| Signed-in pages | `requirePerson(next)` from `apps/web/lib/server.ts`. Private pages set `robots: { index: false }`. | `app/sell/[id]/page.tsx` |
+| What            | How                                                                                                                                                | Example to copy                                                  |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Every write     | A domain command: Zod input, an `allow` rule and `run`, in one transaction (`packages/domain/src/command.ts`)                                | `createSeller` in `packages/domain/src/commands/sellers.ts`  |
+| Every read      | A query wrapped in `read(db, userId, ...)` so the access rules apply                                                                             | `getSellerToEdit` in `packages/domain/src/queries/people.ts` |
+| Form to command | A server action in `apps/web/lib/actions.ts` that calls `run(command, input)`, then `after(sendWaitingEmail)` if the command queued an email | `beginClaim`                                                   |
+| Forms           | `Form`, `Field`, `Submit` and `Hidden` in `apps/web/components/forms.tsx` show errors and keep typed values                              | `SellerForm`                                                   |
+| Emails          | `addNotice(...)` inside the command, with a template in `packages/domain/src/notices/templates.ts`                                             | `startClaim` and `claim_code`                                |
+| Signed-in pages | `requirePerson(next)` from `apps/web/lib/server.ts`. Private pages set `robots: { index: false }`.                                           | `app/sell/[id]/page.tsx`                                       |
 
 **Dates.** The database driver turns a Postgres `date` into a JavaScript `Date` at local midnight, which can shift it by a day. Always read `pickup_on` as text: ``sql<string>`pd.pickup_on::text`.as("pickup_on")``. Compare it in SQL against the `today` string from T2.
 
@@ -139,14 +141,14 @@ Day 1: data, rules and commands. Day 2: farmer screens. Day 3: shopper screens, 
 
 **New tables.** Every `id` is `uuid primary key default gen_random_uuid()`, every `seller_account_id` is `uuid not null references public.seller_accounts (id) on delete cascade`, and `created_at` and `updated_at` are `timestamptz not null default now()`, unless the table says otherwise.
 
-| Table | Columns | Notes |
-| --- | --- | --- |
-| `products` | `id`, `seller_account_id`, `name text not null` (2 to 80 characters), `unit text not null` (1 to 20 characters), `price_cents int not null` (0 to 999999), `description text not null default ''` (500 characters at most), `archived_at timestamptz`, `created_at`, `updated_at` | Index on `(seller_account_id)`. The list of units is enforced in Zod, not the database, so adding a unit needs no migration. |
-| `pickup_dates` | `id`, `seller_account_id`, `pickup_on date not null`, `starts_at time not null`, `ends_at time not null`, `where_note text not null default ''` (200 characters at most), `deleted_at timestamptz`, `created_at`, `updated_at` | Check `ends_at > starts_at`. Index on `(seller_account_id, pickup_on)`. Named to match the later weekly schedules in `PHASE-1-ENGINEERING.md` section 4. |
-| `stock_days` | `product_id uuid not null references products on delete cascade`, `pickup_date_id uuid not null references pickup_dates on delete cascade`, `seller_account_id`, `available int not null` (0 to 9999), `updated_at` | Primary key `(product_id, pickup_date_id)`. |
-| `stock_events` | `id bigint generated always as identity primary key`, `seller_account_id`, `product_id uuid not null`, `pickup_date_id uuid not null`, `change int not null`, `available_after int not null`, `reason text not null` (one of `set`, `reserved`, `released`), `order_id uuid`, `actor_id uuid`, `created_at` | Append-only: no update or delete grants. |
-| `orders` | `id uuid primary key` (no default: the reserve page makes it), `seller_account_id`, `pickup_date_id uuid not null references pickup_dates`, `shopper_id uuid references profiles (id) on delete set null`, `shopper_name text not null` (1 to 80 characters), `note text not null default ''` (500 characters at most), `status order_status not null default 'requested'`, `total_cents int not null`, `created_at`, `updated_at` | Indexes on `(seller_account_id, pickup_date_id)` and `(shopper_id)`. `set null` keeps the farm's record if the shopper deletes their account. |
-| `order_items` | `order_id uuid not null references orders on delete cascade`, `product_id uuid not null references products`, `seller_account_id`, `name text not null`, `unit text not null`, `price_cents int not null`, `quantity int not null` (1 to 999) | Primary key `(order_id, product_id)`. Name, unit and price are copied at reservation time so later edits don't change past reservations. |
+| Table            | Columns                                                                                                                                                                                                                                                                                                                                                                                                                                                | Notes                                                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `products`     | `id`, `seller_account_id`, `name text not null` (2 to 80 characters), `unit text not null` (1 to 20 characters), `price_cents int not null` (0 to 999999), `description text not null default ''` (500 characters at most), `archived_at timestamptz`, `created_at`, `updated_at`                                                                                                                                                    | Index on `(seller_account_id)`. The list of units is enforced in Zod, not the database, so adding a unit needs no migration.                                 |
+| `pickup_dates` | `id`, `seller_account_id`, `pickup_on date not null`, `starts_at time not null`, `ends_at time not null`, `where_note text not null default ''` (200 characters at most), `deleted_at timestamptz`, `created_at`, `updated_at`                                                                                                                                                                                                       | Check `ends_at > starts_at`. Index on `(seller_account_id, pickup_on)`. Named to match the later weekly schedules in `PHASE-1-ENGINEERING.md` section 4. |
+| `stock_days`   | `product_id uuid not null references products on delete cascade`, `pickup_date_id uuid not null references pickup_dates on delete cascade`, `seller_account_id`, `available int not null` (0 to 9999), `updated_at`                                                                                                                                                                                                                          | Primary key `(product_id, pickup_date_id)`.                                                                                                                  |
+| `stock_events` | `id bigint generated always as identity primary key`, `seller_account_id`, `product_id uuid not null`, `pickup_date_id uuid not null`, `change int not null`, `available_after int not null`, `reason text not null` (one of `set`, `reserved`, `released`), `order_id uuid`, `actor_id uuid`, `created_at`                                                                                                                  | Append-only: no update or delete grants.                                                                                                                       |
+| `orders`       | `id uuid primary key` (no default: the reserve page makes it), `seller_account_id`, `pickup_date_id uuid not null references pickup_dates`, `shopper_id uuid references profiles (id) on delete set null`, `shopper_name text not null` (1 to 80 characters), `note text not null default ''` (500 characters at most), `status order_status not null default 'requested'`, `total_cents int not null`, `created_at`, `updated_at` | Indexes on `(seller_account_id, pickup_date_id)` and `(shopper_id)`. `set null` keeps the farm's record if the shopper deletes their account.            |
+| `order_items`  | `order_id uuid not null references orders on delete cascade`, `product_id uuid not null references products`, `seller_account_id`, `name text not null`, `unit text not null`, `price_cents int not null`, `quantity int not null` (1 to 999)                                                                                                                                                                                            | Primary key `(order_id, product_id)`. Name, unit and price are copied at reservation time so later edits don't change past reservations.                     |
 
 **Changed table:** `alter table public.seller_accounts add column payment_note text not null default '' check (length(payment_note) <= 300);`
 
@@ -155,14 +157,14 @@ Day 1: data, rules and commands. Day 2: farmer screens. Day 3: shopper screens, 
 1. For each new table: `enable row level security`; `revoke all ... from anon, authenticated` (Supabase grants new tables to them by default); `create policy writer ... to app_writer using (true) with check (true)`.
 2. Reader access:
 
-| Table | `grant select ... to app_reader` | Policy `using (...)` |
-| --- | --- | --- |
-| `products` | Yes | `exists (select 1 from public.seller_accounts s where s.id = seller_account_id) and (archived_at is null or app.is_member(seller_account_id))` |
-| `pickup_dates` | Yes | The same, with `deleted_at is null` |
-| `stock_days` | Yes | `exists (select 1 from public.seller_accounts s where s.id = seller_account_id)` |
-| `stock_events` | Yes | `app.is_member(seller_account_id) or app.is_admin()` |
-| `orders` | Yes | `shopper_id = app.user_id() or app.is_member(seller_account_id) or app.is_admin()` |
-| `order_items` | Yes | `exists (select 1 from public.orders o where o.id = order_id)`. The orders rule applies inside the subquery. |
+| Table            | `grant select ... to app_reader` | Policy `using (...)`                                                                                                                           |
+| ---------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `products`     | Yes                                | `exists (select 1 from public.seller_accounts s where s.id = seller_account_id) and (archived_at is null or app.is_member(seller_account_id))` |
+| `pickup_dates` | Yes                                | The same, with `deleted_at is null`                                                                                                            |
+| `stock_days`   | Yes                                | `exists (select 1 from public.seller_accounts s where s.id = seller_account_id)`                                                               |
+| `stock_events` | Yes                                | `app.is_member(seller_account_id) or app.is_admin()`                                                                                           |
+| `orders`       | Yes                                | `shopper_id = app.user_id() or app.is_member(seller_account_id) or app.is_admin()`                                                             |
+| `order_items`  | Yes                                | `exists (select 1 from public.orders o where o.id = order_id)`. The orders rule applies inside the subquery.                                   |
 
 3. Address after confirmation: add a second policy to `private_places`:
    ```sql
@@ -182,15 +184,15 @@ Day 1: data, rules and commands. Day 2: farmer screens. Day 3: shopper screens, 
 
 **File:** `packages/domain/src/rules/shop.ts` (new), exported from `packages/domain/src/rules/index.ts`. These are plain functions with no database access, so pages can import them through `@bam/domain/rules`.
 
-| Helper | Behavior |
-| --- | --- |
-| `UNITS`, `UNIT_LABEL` | `each`, `dozen`, `half_dozen`, `lb`, `oz`, `bunch`, `head`, `pint`, `quart`, `half_gallon`, `gallon`, `jar`, `bag`, `box`. Labels: "each", "dozen", "half dozen", "lb", "oz", "bunch", "head", "pint", "quart", "half gallon", "gallon", "jar", "bag", "box". |
-| `toCents(text)` | `"3.50"` and `"$3.50"` give 350, `"3"` gives 300. Anything else, or more than 9999.99, gives `null`. |
-| `formatCents(350)` | `"$3.50"` |
-| `todayEastern(now)` | `"2026-12-20"`, using `Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" })` |
-| `formatPickup({ pickupOn, startsAt, endsAt })` | `"Saturday, December 20 · 9:00 AM to 12:00 PM"`. Format the date with `timeZone: "UTC"` so it never shifts a day. |
-| `canMove(from, to, by)` | `true` only for the rows of the table in section 4, rule 10. `by` is `"farm"` or `"shopper"`. |
-| `STATUS_LABEL` | `requested`: "Waiting for the farm", `confirmed`: "Confirmed", `picked_up`: "Picked up", `declined`: "Declined", `cancelled`: "Cancelled" |
+| Helper                                           | Behavior                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `UNITS`, `UNIT_LABEL`                        | `each`, `dozen`, `half_dozen`, `lb`, `oz`, `bunch`, `head`, `pint`, `quart`, `half_gallon`, `gallon`, `jar`, `bag`, `box`. Labels: "each", "dozen", "half dozen", "lb", "oz", "bunch", "head", "pint", "quart", "half gallon", "gallon", "jar", "bag", "box". |
+| `toCents(text)`                                | `"3.50"` and `"$3.50"` give 350, `"3"` gives 300. Anything else, or more than 9999.99, gives `null`.                                                                                                                                                                              |
+| `formatCents(350)`                             | `"$3.50"`                                                                                                                                                                                                                                                                               |
+| `todayEastern(now)`                            | `"2026-12-20"`, using `Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" })`                                                                                                                                                                                                |
+| `formatPickup({ pickupOn, startsAt, endsAt })` | `"Saturday, December 20 · 9:00 AM to 12:00 PM"`. Format the date with `timeZone: "UTC"` so it never shifts a day.                                                                                                                                                                    |
+| `canMove(from, to, by)`                        | `true` only for the rows of the table in section 4, rule 10. `by` is `"farm"` or `"shopper"`.                                                                                                                                                                                     |
+| `STATUS_LABEL`                                 | `requested`: "Waiting for the farm", `confirmed`: "Confirmed", `picked_up`: "Picked up", `declined`: "Declined", `cancelled`: "Cancelled"                                                                                                                                       |
 
 **Tests:** add cases to `packages/domain/test/rules.test.ts` for `toCents` (good and bad input), `formatPickup`, and `canMove` (every allowed row, plus `picked_up` to `cancelled` and a shopper confirming, which must be refused).
 
@@ -200,13 +202,13 @@ Day 1: data, rules and commands. Day 2: farmer screens. Day 3: shopper screens, 
 
 **File:** `packages/domain/src/commands/shop.ts` (new), exported from `packages/domain/src/commands/index.ts`. All five use `allow: { memberOf: (input) => input.sellerId }`.
 
-| Command | Input | What it does |
-| --- | --- | --- |
-| `saveProduct` | `sellerId`; `productId` (optional); `name` (2 to 80); `unit` (one of `UNITS`); `price` (text, run through `toCents`; error "Please enter a price like 3.50."); `description` (500 at most, optional) | Without `productId`, inserts a product (at most 200 active per seller). With it, updates the product, which must belong to this seller and not be archived (else `NotFoundError`). Returns `{ id }`. |
-| `archiveProduct` | `sellerId`, `productId` | Sets `archived_at`. The product leaves the farm page and the quantities form. Past reservations keep their own copy of name and price. |
-| `addPickupDate` | `sellerId`; `date` (`YYYY-MM-DD`, from today to 90 days ahead); `startsAt` and `endsAt` (`HH:MM`, end after start); `whereNote` (200 at most, default "At the farm") | Inserts a `pickup_dates` row (at most 20 upcoming per seller). Returns `{ id }`. |
-| `removePickupDate` | `sellerId`, `pickupDateId` | Refuses with "Cancel or finish its reservations first." if any `requested` or `confirmed` reservation uses it. Otherwise sets `deleted_at`. |
-| `setStock` | `sellerId`, `pickupDateId`, `items: [{ productId, available }]` (`available` from 0 to 9999) | Checks that the pickup time and each product belong to this seller and are live. Upserts each `stock_days` row. When the number changed, inserts a `stock_events` row with `change = new - old`, `reason = 'set'` and `actor_id`. |
+| Command              | Input                                                                                                                                                                                                                | What it does                                                                                                                                                                                                                                |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `saveProduct`      | `sellerId`; `productId` (optional); `name` (2 to 80); `unit` (one of `UNITS`); `price` (text, run through `toCents`; error "Please enter a price like 3.50."); `description` (500 at most, optional) | Without `productId`, inserts a product (at most 200 active per seller). With it, updates the product, which must belong to this seller and not be archived (else `NotFoundError`). Returns `{ id }`.                                  |
+| `archiveProduct`   | `sellerId`, `productId`                                                                                                                                                                                          | Sets `archived_at`. The product leaves the farm page and the quantities form. Past reservations keep their own copy of name and price.                                                                                                    |
+| `addPickupDate`    | `sellerId`; `date` (`YYYY-MM-DD`, from today to 90 days ahead); `startsAt` and `endsAt` (`HH:MM`, end after start); `whereNote` (200 at most, default "At the farm")                                   | Inserts a `pickup_dates` row (at most 20 upcoming per seller). Returns `{ id }`.                                                                                                                                                        |
+| `removePickupDate` | `sellerId`, `pickupDateId`                                                                                                                                                                                       | Refuses with "Cancel or finish its reservations first." if any `requested` or `confirmed` reservation uses it. Otherwise sets `deleted_at`.                                                                                           |
+| `setStock`         | `sellerId`, `pickupDateId`, `items: [{ productId, available }]` (`available` from 0 to 9999)                                                                                                                 | Checks that the pickup time and each product belong to this seller and are live. Upserts each `stock_days` row. When the number changed, inserts a `stock_events` row with `change = new - old`, `reason = 'set'` and `actor_id`. |
 
 **Also:** add `paymentNote` (300 characters at most, default `""`) to `details` in `packages/domain/src/commands/sellers.ts`, and save it to `seller_accounts.payment_note` in `createSeller` and `updateSeller`.
 
@@ -221,6 +223,7 @@ Day 1: data, rules and commands. Day 2: farmer screens. Day 3: shopper screens, 
 **`placeReservation`** (`allow: "signed-in"`)
 
 Input:
+
 - `orderId` (uuid). The reserve page makes it when it loads, so a double tap can't reserve twice.
 - `pickupDateId`.
 - `shopperName` (1 to 80).
@@ -228,6 +231,7 @@ Input:
 - `items: [{ productId, quantity }]` (`quantity` from 0 to 999). Zeros are dropped. If nothing is left, it's a field error on `form`: "Choose at least one item."
 
 Steps, in one transaction:
+
 1. If an order with this `orderId` already exists for this shopper, return `{ orderId }` and change nothing.
 2. Apply `limit(ctx.trx, ctx.now, "reserve:" + shopperId, 20, 60)`.
 3. Load the pickup time and its seller. Throw `NotFoundError` if it's deleted or the seller isn't `claimed`. Throw `PickupClosedError` if `pickup_on < todayEastern(now)`.
@@ -266,12 +270,12 @@ Input: `orderId`.
 
 **File:** `packages/domain/src/notices/templates.ts`. Add each kind to `NoticeData` and `templates`, in plain text like the existing ones. The command builds the item lines (for example "2 × Eggs (dozen)") into one `items` string, so the templates stay simple. Addresses and payment notes stay out of emails; they sit behind sign-in on `/orders/[id]`.
 
-| Kind | To | Subject | Body |
-| --- | --- | --- | --- |
-| `reservation_new` | Each farm member | New reservation for {when} | "{shopper} reserved:\n{items}\nNote: {note}\n\nConfirm or decline: {site}/sell/{sellerId}/pickups/{pickupDateId}" |
-| `reservation_confirmed` | Shopper | {farm} confirmed your reservation | "Pickup: {when}, {where}.\nYou pay {farm} directly at pickup.\nSee the address and how to pay: {site}/orders/{orderId}" |
-| `reservation_declined` | Shopper | {farm} can't fill your reservation | "{farm} can't fill your reservation for {when}. Nothing is owed. See what else they have: {site}/s/{slug}" |
-| `reservation_cancelled` | The other side | Reservation for {when} cancelled | "{who} cancelled the reservation for {when}.\n{link}". The link goes to the pickup page for the farm and to `/orders/{orderId}` for the shopper. |
+| Kind                      | To               | Subject                            | Body                                                                                                                                               |
+| ------------------------- | ---------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `reservation_new`       | Each farm member | New reservation for {when}         | "{shopper} reserved:\n{items}\nNote: {note}\n\nConfirm or decline: {site}/sell/{sellerId}/pickups/{pickupDateId}"                                  |
+| `reservation_confirmed` | Shopper          | {farm} confirmed your reservation  | "Pickup: {when}, {where}.\nYou pay {farm} directly at pickup.\nSee the address and how to pay: {site}/orders/{orderId}"                            |
+| `reservation_declined`  | Shopper          | {farm} can't fill your reservation | "{farm} can't fill your reservation for {when}. Nothing is owed. See what else they have: {site}/s/{slug}"                                         |
+| `reservation_cancelled` | The other side   | Reservation for {when} cancelled   | "{who} cancelled the reservation for {when}.\n{link}". The link goes to the pickup page for the farm and to `/orders/{orderId}` for the shopper. |
 
 **Done when** each kind renders in a T7 test.
 
@@ -279,17 +283,17 @@ Input: `orderId`.
 
 **File:** `packages/domain/src/queries/shop.ts` (new), exported from `packages/domain/src/index.ts`. Every query runs inside `read(db, userId, ...)`, so the access rules from T1 decide what comes back.
 
-| Query | Used by | Returns |
-| --- | --- | --- |
-| `getShop(db, userId, sellerId, today)` | Farm page (T12) | Up to 6 upcoming pickup times (not deleted, `pickup_on >= today`, in date and time order). Each comes with its products whose `available > 0`: name, unit, price, description, available. |
-| `getReserveForm(db, userId, slug, pickupDateId, today)` | Reserve page (T13) | The seller (id, name, slug, claimed), the pickup time, whether it has closed, and its products with `available > 0`. `null` if there's no such pickup time. |
-| `sellerProducts(db, userId, sellerId)` | Products page (T9) | Active products, sorted by name |
-| `sellerProduct(db, userId, sellerId, productId)` | Product edit page (T9) | One active product, or `null` |
-| `sellerPickupDates(db, userId, sellerId, today)` | Pickups page (T10) | Upcoming pickup times, each with counts of `requested` and `confirmed` reservations |
-| `sellerPickupDate(db, userId, sellerId, pickupDateId)` | Pickup detail page (T11) | The pickup time. One row per active product with `available` and `reserved` (the sum of `requested` and `confirmed` quantities). The reservations with their items, newest first. Pack totals per product. |
-| `newReservationCounts(db, userId)` | `/sell` (T8) | For each of this person's farms, how many reservations are `requested` |
-| `myReservations(db, userId)` | `/orders` (T14) | This person's reservations: farm name and slug, pickup time, status and total. Upcoming first, then past. |
-| `getReservation(db, userId, orderId)` | `/orders/[id]` (T14) | The reservation, its items, the farm, the pickup time and its note. Only when `confirmed` or `picked_up`: the address (`places.public_address`, otherwise `private_places.address`) and `payment_note`. |
+| Query                                                     | Used by                  | Returns                                                                                                                                                                                                            |
+| --------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `getShop(db, userId, sellerId, today)`                  | Farm page (T12)          | Up to 6 upcoming pickup times (not deleted, `pickup_on >= today`, in date and time order). Each comes with its products whose `available > 0`: name, unit, price, description, available.                      |
+| `getReserveForm(db, userId, slug, pickupDateId, today)` | Reserve page (T13)       | The seller (id, name, slug, claimed), the pickup time, whether it has closed, and its products with `available > 0`. `null` if there's no such pickup time.                                                    |
+| `sellerProducts(db, userId, sellerId)`                  | Products page (T9)       | Active products, sorted by name                                                                                                                                                                                    |
+| `sellerProduct(db, userId, sellerId, productId)`        | Product edit page (T9)   | One active product, or `null`                                                                                                                                                                                    |
+| `sellerPickupDates(db, userId, sellerId, today)`        | Pickups page (T10)       | Upcoming pickup times, each with counts of `requested` and `confirmed` reservations                                                                                                                            |
+| `sellerPickupDate(db, userId, sellerId, pickupDateId)`  | Pickup detail page (T11) | The pickup time. One row per active product with `available` and `reserved` (the sum of `requested` and `confirmed` quantities). The reservations with their items, newest first. Pack totals per product. |
+| `newReservationCounts(db, userId)`                      | `/sell` (T8)           | For each of this person's farms, how many reservations are `requested`                                                                                                                                           |
+| `myReservations(db, userId)`                            | `/orders` (T14)        | This person's reservations: farm name and slug, pickup time, status and total. Upcoming first, then past.                                                                                                          |
+| `getReservation(db, userId, orderId)`                   | `/orders/[id]` (T14)   | The reservation, its items, the farm, the pickup time and its note. Only when `confirmed` or `picked_up`: the address (`places.public_address`, otherwise `private_places.address`) and `payment_note`.  |
 
 **Done when** the queries typecheck and are covered by T7.
 
@@ -299,16 +303,19 @@ Input: `orderId`.
 
 1. In `beforeAll`, right after `mine` is created: the owner adds a product, adds a pickup time for tomorrow and sets its stock to 10. Then `stranger` reserves 1.
 2. Add to `tables`:
+
    - `products`, `pickup_dates`, `stock_days`: `["some", "some", "some", "some"]`
    - `stock_events`: `["none", "none", "some", "some"]`
    - `orders`, `order_items`: `["none", "some", "some", "some"]`
 
    `private_places` stays `["none", "none", "some", "none"]`, because the stranger's reservation hasn't been confirmed.
 3. Add to `who`, with input that passes Zod:
+
    - `saveProduct`, `archiveProduct`, `addPickupDate`, `removePickupDate`, `setStock` and `updateReservation`: `["owner"]`, using `sellerId: mine.id` and the made-up `id` for everything else.
    - `placeReservation` and `cancelReservation`: `signedIn`.
 
 **`packages/domain/test/reservations.test.ts`** (new). Use `createWorld()` from `./setup.ts`, as `farms.test.ts` does. Cover these in order:
+
 1. The owner creates a farm with a hidden address (`visibility: "on_acceptance"`), adds "Eggs" (dozen, 6.00), adds a pickup time for tomorrow and sets 10.
 2. A shopper reserves 4. Available is now 6, the order is `requested`, and one `reservation_new` notice is pending.
 3. Sending the same `orderId` again returns the same order, and available stays 6.
@@ -326,12 +333,14 @@ Input: `orderId`.
 #### T8. Seller tabs, payment note and the `/sell` list
 
 - **Tabs.** Add `apps/web/components/seller-tabs.tsx`, a server component that takes `sellerId` and the current tab. It shows three links:
+
   - "Your page": `/sell/[id]`
   - "Products": `/sell/[id]/products`
   - "Pickups & reservations": `/sell/[id]/pickups`
 
   Mark the current one with `aria-current="page"`. Show it under the title on `/sell/[id]` and on every new `/sell/[id]/*` page.
 - **Payment note.** In `SellerForm` (`apps/web/components/forms.tsx`), add a field:
+
   - name: `paymentNote`
   - label: "How people pay you"
   - hint: "Shoppers see this after you confirm their reservation. For example: Cash or Venmo @miller-farm."
@@ -346,6 +355,7 @@ Input: `orderId`.
 #### T9. Products page
 
 **Routes:**
+
 - `apps/web/app/sell/[id]/products/page.tsx`: the list and the "add" form.
 - `apps/web/app/sell/[id]/products/[productId]/page.tsx`: edit and remove.
 
@@ -354,9 +364,11 @@ Input: `orderId`.
 **Both pages** check the ID format the way `/sell/[id]` does, then call `requirePerson(<this path>)` and `getSellerToEdit`. They show a 404 for anyone who isn't a member, and set `robots: { index: false }`.
 
 **List page:**
+
 - Heading "Products". Each product shows its name, "$6.00 / dozen", the first line of its description, and an "Edit" link.
 - If there are none: "Add what you sell. You'll set how many are available for each pickup time."
 - Below the list, `ProductForm`:
+
   - Name
   - Unit: a select built from `UNIT_LABEL`
   - Price: text with `inputMode="decimal"`, hint "Per unit, in dollars."
@@ -366,6 +378,7 @@ Input: `orderId`.
   On success, redirect back to the list, which then shows the new product.
 
 **Edit page:**
+
 - The same `ProductForm`, filled in, with the submit button "Save". It redirects to the list.
 - A separate small form with a `btn-line` button, "Remove this product". It calls `archiveProduct` and redirects to the list.
 
@@ -380,6 +393,7 @@ Input: `orderId`.
 **How it's reached:** the "Pickups & reservations" tab, and the `/sell` chips.
 
 **The list** comes from `sellerPickupDates`. Each pickup time shows:
+
 - `formatPickup(...)`
 - the where note
 - "{n} waiting · {m} confirmed"
@@ -390,6 +404,7 @@ If there are none: "Add a pickup time so shoppers can reserve."
 **If the farm has no products yet,** show "Add your products first" above the form, linking to the Products tab.
 
 **`PickupDateForm`:**
+
 - Date: `type="date"`, `min` set to today
 - Starts: `type="time"`, default 09:00
 - Ends: `type="time"`, default 12:00
@@ -413,19 +428,20 @@ On success it redirects to the new pickup time's detail page, so the farmer sets
 Three sections, in this order:
 
 1. **Reservations.** This comes first because it's what the email links to.
+
    - Grouped as "Waiting for you" (`requested`), "Confirmed", and "Done" (`picked_up`, `declined`, `cancelled`, inside a closed `<details>`).
    - Each card shows the shopper's name, the items ("2 × Eggs, dozen"), the total, the note and when it was made.
    - Buttons: each is its own small form posting `updateReservationAction`, with hidden `sellerId`, `orderId` and `to`.
      - `requested`: "Confirm" (`btn-dark`) and "Decline" (`btn-line`)
      - `confirmed`: "Picked up" (`btn-dark`) and "Cancel" (`btn-line`)
-
 2. **What's available** (`StockForm`).
+
    - One row per active product: name and unit, "{n} reserved", and a number input named `available.<productId>` (min 0, max 9999, filled with the current number; blank counts as 0).
    - One button, "Save quantities".
    - Hint: "How many more people can reserve. Reservations lower this number for you."
    - The action turns the `available.*` fields into `items` and calls `setStock`. It shows "Saved." on success.
-
 3. **Pick and pack list.**
+
    - A table with each product's total quantity across `requested` and `confirmed` reservations.
    - Below it, the confirmed reservations by shopper name, with their items.
    - Add Tailwind's `print:hidden` to the header, the tabs and the forms, so the browser's Print gives a clean sheet.
@@ -443,6 +459,7 @@ At the bottom, a "Remove this pickup time" form. It calls `removePickupDate` and
 **File:** `apps/web/app/s/[slug]/page.tsx`. When the seller is claimed, also load `getShop`.
 
 **New section,** below the details grid and above the "Is this your farm?" box:
+
 - Heading "Reserve for pickup", with the line "Reserve now, pay {farm} at pickup."
 - One card per upcoming pickup time:
   - the `formatPickup(...)` line
@@ -462,15 +479,18 @@ At the bottom, a "Remove this pickup time" form. It calls `removePickupDate` and
 **How it's reached:** the Reserve button.
 
 **Access:**
+
 - Call `requirePerson("/s/<slug>/reserve/<pickupId>")`, so a signed-out shopper signs in and comes back here.
 - Set `robots: { index: false }`.
 - Data is `getReserveForm`. Show a 404 if it's `null`. If the pickup time has closed, say "This pickup time has closed." and link back to the farm page.
 
 **Page:**
+
 - Title "Reserve from {farm}".
 - A line with when and where. It shows the town only; the exact address comes after confirmation.
 
 **`ReserveForm`:**
+
 - Hidden `orderId`: `crypto.randomUUID()`, made on the server when the page renders, so a double tap sends the same ID. Hidden `pickupDateId`.
 - One number input per product, named `quantity.<productId>`, with min 0, max = available and default 0. Label: "Eggs · $6.00 / dozen · 6 left".
 - "Your name": required, 80 characters at most, filled in from the profile's `display_name`. Hint: "So the farm knows who's picking up."
@@ -479,6 +499,7 @@ At the bottom, a "Remove this pickup time" form. It calls `removePickupDate` and
 - Submit: "Reserve".
 
 **`reserveAction`:**
+
 1. Turns the `quantity.*` fields into `items`.
 2. Runs `placeReservation`.
 3. On success, calls `after(sendWaitingEmail)` and redirects to `/orders/<orderId>?new=1`.
@@ -492,11 +513,13 @@ Field errors such as "Only 4 left." show under the matching product, and the for
 **Routes:** `apps/web/app/orders/page.tsx` and `apps/web/app/orders/[id]/page.tsx`. `/orders` is one of the URLs that must never change (CLAUDE.md rule 8). Both pages call `requirePerson` and set `robots: { index: false }`.
 
 **`/orders`** ("Your reservations"):
+
 - Upcoming reservations (`requested` or `confirmed`, and `pickup_on >= today`) first, then the rest.
 - Each row: farm name, when, `STATUS_LABEL`, total, and a link to the detail page.
 - If there are none: "No reservations yet.", with a link to `/search`.
 
 **`/orders/[id]`** (from `getReservation`; a 404 if `null`):
+
 - With `?new=1`, a banner: "Reserved. {farm} will confirm by email."
 - Status, when, where note, items with prices, total, and the shopper's note.
 - When `confirmed` or `picked_up`:
@@ -507,6 +530,7 @@ Field errors such as "Only 4 left." show under the matching product, and the for
 - When `requested` or `confirmed`, a "Cancel reservation" form. It calls `cancelReservationAction` and comes back here with "Cancelled."
 
 **Navigation:**
+
 - In `apps/web/components/shell.tsx`, when someone is signed in, add a "Reservations" link (`/orders`) before "Account". Add it to the phone menu too (`apps/web/components/phone-menu.tsx`).
 - On `/settings`, add a "Your reservations" link.
 
@@ -548,11 +572,11 @@ Field errors such as "Only 4 left." show under the matching product, and the for
 
 ## 8. If time is left
 
-| # | Stretch | Where |
-| --- | --- | --- |
-| S1 | "Taking reservations" label on search cards, plus a filter | `searchDirectory` in `packages/domain/src/queries/directory.ts`: an `exists` subquery for an upcoming pickup time with `available > 0`. Show the label in `components/listing.tsx`. |
-| S2 | "Copy quantities from the last pickup time" button | The pickup detail page (T11): fills the quantities form from the most recent earlier pickup time |
-| S3 | "Repeat weekly for 4 weeks" checkbox when adding a pickup time | `addPickupDate` makes 4 rows, one a week apart |
+| #  | Stretch                                                        | Where                                                                                                                                                                                         | Status      |
+| -- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| S1 | "Taking reservations" label on search cards, plus a filter     | `searchDirectory` in `packages/domain/src/queries/directory.ts`: an `exists` subquery for an upcoming pickup time with `available > 0`. Show the label in `components/listing.tsx`. | Not started |
+| S2 | "Copy quantities from the last pickup time" button             | The pickup detail page (T11): fills the quantities form from the most recent earlier pickup time                                                                                              | Not started |
+| S3 | "Repeat weekly for 4 weeks" checkbox when adding a pickup time | `addPickupDate` makes 4 rows, one a week apart                                                                                                                                              | Not started |
 
 ## 9. After the MVP
 
