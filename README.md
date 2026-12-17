@@ -45,7 +45,7 @@ The site runs on Cloudflare Workers, through the OpenNext adapter. It reaches th
         <p>It expires in one hour. If you didn't ask for it, you can ignore this email.</p>
         ```
 
-        `{{ .Token }}` is where Supabase puts the code. Keep it exactly as written, braces included, and save each template. Also check that **Email OTP Length** is 6 (under **Sign In / Providers**, then **Email**), because the sign-in box takes 6 digits.
+        `{{ .Token }}` is where Supabase puts the code. Keep it exactly as written, braces included, and save each template. Also set **Email OTP Length** to 6 (under **Sign In / Providers**, then **Email**). New projects default to 8. The sign-in box accepts any length Supabase sends (6 to 10 digits), but 6 is easier to type.
     3. [ ] **Give Supabase a real email sender.** Supabase's built-in sender only sends 2 emails an hour, and only to people on your Supabase team, so other people can't sign in until this is done. You can skip it while you are the only tester. We use Resend (it also sends the site's other emails, `RESEND_API_KEY`):
 
         1. [ ] Create a free account at resend.com. Under **Domains**, add a subdomain such as `mail.barnandmarket.com`. Resend lists a few DNS records. Add them in Cloudflare under your domain's **DNS** (Resend can add them for you if you sign in to Cloudflare from that page). Wait until Resend shows the domain as verified.
