@@ -72,3 +72,8 @@ export function isDatabaseUnavailable(error: unknown): boolean {
   return (code !== undefined && (connectionCodes.has(code) || code.startsWith("08"))) || /timeout exceeded when trying to connect|Connection terminated/i.test(error.message);
 }
 export const isUniqueViolation = (error: unknown) => (error as { code?: string } | null)?.code === "23505";
+export class PickupClosedError extends DomainError {
+  constructor() {
+    super("pickup_closed", "This pickup time has closed.");
+  }
+}

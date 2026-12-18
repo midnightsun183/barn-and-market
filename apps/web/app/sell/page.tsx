@@ -1,4 +1,4 @@
-import { KIND_LABEL, myClaims, mySellers } from "@bam/domain";
+import { KIND_LABEL, myClaims, mySellers, newReservationCounts } from "@bam/domain";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CopyLink } from "@/components/copy-link";
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Sell with us", description: "A free 
 
 const SHOWN: Record<string, string> = {
   area: "Town only",
-  on_acceptance: "Town only, until you accept a reservation",
+  on_acceptance: "Town only, until you confirm a reservation",
   exact: "Full address shown",
 };
 
@@ -24,7 +24,9 @@ const missing = (f: { description: string; offerings: string }) =>
 
 export default async function Sell({ searchParams }: { searchParams: Promise<{ removed?: string }> }) {
   const person = await getPerson();
-  const [farms, claims] = person ? await Promise.all([mySellers(db(), person.id), myClaims(db(), person.id)]) : [[], []];
+  const [farms, claims, waiting] = person
+    ? await Promise.all([mySellers(db(), person.id), myClaims(db(), person.id), newReservationCounts(db(), person.id)])
+    : [[], [], {} as Record<string, number>];
   const removed = Boolean((await searchParams).removed) && Boolean(person);
   if (farms.length === 0 && claims.length === 0) return <Welcome removed={removed} />;
   return (
@@ -47,6 +49,15 @@ export default async function Sell({ searchParams }: { searchParams: Promise<{ r
                   </h2>
                   <p className="mt-1 text-[15px] text-muted">{KIND_LABEL[f.kind]} · {f.town}, {f.state}</p>
                   <p className="mt-1 text-sm text-muted">Address: {SHOWN[f.visibility] ?? SHOWN.area}</p>
+                  {(waiting[f.id] ?? 0) > 0 && (
+                    <Link href={`/sell/${f.id}/pickups`} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-butter px-4 text-[15px] font-medium text-ink no-underline hover:bg-mustard">
+                      <span className="tabular-nums">{waiting[f.id]}</span> new reservation{waiting[f.id] === 1 ? "" : "s"} <span aria-hidden="true">&rarr;</span>
+                    </Link>
+                  )}
+                  <nav aria-label={`Manage ${f.name}`} className="mt-3 flex flex-wrap gap-2">
+                    <Link href={`/sell/${f.id}/products`} className="chip">Products</Link>
+                    <Link href={`/sell/${f.id}/pickups`} className="chip">Pickups &amp; reservations</Link>
+                  </nav>
                   {todo.length > 0 && (
                     <ul aria-label={`To finish ${f.name}`} className="mt-3 flex flex-col gap-1.5">
                       {todo.map((t) => (

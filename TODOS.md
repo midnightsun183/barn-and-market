@@ -64,6 +64,14 @@ Done December 14, 2026. Corey should still read the new wording on `/`, `/how-it
 - **Watch for:** Supabase's Direct connection may need IPv6. If creating the Hyperdrive connection fails, try Supabase's session pooler.
 - **Effort:** S. **Blocks:** Release 1. **Depends on:** a Supabase project; the final name and domain before launch.
 
+### 3i. After the reservations MVP
+- **Pickup reminders and expiring unanswered requests.** A scheduled job in `apps/web/lib/schedule.ts`. Remind shoppers the day before, and close `requested` reservations that nobody answered once their day has passed (they now just read "Not confirmed"). **Effort:** M. **Do first.**
+- **Prove the reservation race on a real Supabase branch.** Two shoppers reserving the last item, and a double tap, with `TEST_DATABASE_URL` set. The local database has one connection, so it can't prove these. **Effort:** S. **Depends on:** 3b.
+- **Per-farm time zones.** "Today" is US Eastern for everyone (`todayEastern`), so a California pickup closes at 9 PM on the evening before. `places.time_zone` already exists. **Effort:** S.
+- **A cutoff before pickup.** Reservations stay open until the pickup day ends, so someone can reserve after the stand closed. **Effort:** S.
+- **Repeat weekly, copy last quantities, "taking reservations" in search.** Stretch S1 to S3 in `docs/plans/MVP.md`. **Effort:** S each.
+- **Browser tests for the reservation path.** The T16 walkthrough, as Playwright tests (see 3e). **Effort:** S.
+
 ## P2: Phase 2
 
 ### 4. Online payments

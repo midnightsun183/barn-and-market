@@ -15,6 +15,12 @@ beforeAll(async () => {
   mine = await w.ok(commands.createSeller, owner, {
     name: "Hidden Hollow", kind: "farm", town: "Ithaca", state: "NY", address: "1 Private Lane", visibility: "on_acceptance",
   });
+  const product = await w.ok(commands.saveProduct, owner, { sellerId: mine.id, name: "Eggs", unit: "dozen", price: "6" });
+  const pickup = await w.ok(commands.addPickupDate, owner, { sellerId: mine.id, date: "2027-02-16", startsAt: "09:00", endsAt: "12:00" });
+  await w.ok(commands.setStock, owner, { sellerId: mine.id, pickupDateId: pickup.id, items: [{ productId: product.id, available: 10 }] });
+  await w.ok(commands.placeReservation, stranger, {
+    orderId: crypto.randomUUID(), pickupDateId: pickup.id, shopperName: "Stranger", items: [{ productId: product.id, quantity: 1 }],
+  });
   const row = usdaRow({ listing_name: "Seeded One" });
   await w.seed([row]);
   const seeded = await w.farm("Seeded One");
@@ -44,6 +50,12 @@ const tables: Record<string, [signedOut: Seen, stranger: Seen, owner: Seen, admi
   removed_farms: ["no", "no", "no", "no"],
   rate_events: ["no", "no", "no", "no"],
   auth_deletions: ["no", "no", "no", "no"],
+  products: ["some", "some", "some", "some"],
+  pickup_dates: ["some", "some", "some", "some"],
+  stock_days: ["some", "some", "some", "some"],
+  stock_events: ["none", "none", "some", "some"],
+  orders: ["none", "some", "some", "some"],
+  order_items: ["none", "some", "some", "some"],
 };
 
 describe("every table x every role", () => {
@@ -119,6 +131,14 @@ describe("every command x every role", () => {
     finishAuthDeletion: { allowed: ["system"], input: () => ({ userId: id }) },
     importUsdaBatch: { allowed: ["system"], input: () => ({ source: "x", kind: "csa", farms: [] }) },
     saveTowns: { allowed: ["system"], input: () => ({}) },
+    saveProduct: { allowed: ["owner"], input: () => ({ sellerId: mine.id, productId: id, name: "Kale", unit: "bunch", price: "3" }) },
+    archiveProduct: { allowed: ["owner"], input: () => ({ sellerId: mine.id, productId: id }) },
+    addPickupDate: { allowed: ["owner"], input: () => ({ sellerId: mine.id, date: "2027-03-01", startsAt: "09:00", endsAt: "10:00" }) },
+    removePickupDate: { allowed: ["owner"], input: () => ({ sellerId: mine.id, pickupDateId: id }) },
+    setStock: { allowed: ["owner"], input: () => ({ sellerId: mine.id, pickupDateId: id, items: [] }) },
+    updateReservation: { allowed: ["owner"], input: () => ({ sellerId: mine.id, orderId: id, to: "confirmed" }) },
+    placeReservation: { allowed: signedIn, input: () => ({ orderId: id, pickupDateId: id, shopperName: "A", items: [{ productId: id, quantity: 1 }] }) },
+    cancelReservation: { allowed: signedIn, input: () => ({ orderId: id }) },
     deleteAccount: { allowed: signedIn, input: () => ({ confirm: "DELETE" }) }, // last: it closes these accounts
   };
   const all = Object.values(commands).filter((c): c is Command & typeof c => typeof c === "object" && "allow" in c);

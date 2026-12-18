@@ -42,7 +42,7 @@ export async function getSellerToEdit(db: Database, userId: string, sellerId: st
       .innerJoin("seller_accounts as s", "s.id", "m.seller_account_id")
       .innerJoin("places as p", "p.seller_account_id", "s.id")
       .leftJoin("private_places as a", "a.place_id", "p.id")
-      .select(["s.id", "s.slug", "s.name", "s.kind", "s.description", "s.offerings", "s.website_url", "p.town", "p.state", "p.visibility", "a.address", "m.role", "s.updated_at"])
+      .select(["s.id", "s.slug", "s.name", "s.kind", "s.description", "s.offerings", "s.website_url", "s.payment_note", "p.town", "p.state", "p.visibility", "a.address", "m.role", "s.updated_at"])
       .where("m.profile_id", "=", userId)
       .where("s.id", "=", sellerId)
       .where("s.status", "in", ["unclaimed", "claimed"])

@@ -28,39 +28,39 @@ mark it picked up
 
 No work here. Check that each still works during the walkthrough in T16.
 
-| Feature                                                      | IDs                                            | Where                                                                                                                                     | Status      |
-| ------------------------------------------------------------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| Sign in with an emailed code                                 | ACC-01                                         | `/sign-in`                                                                                                                              | Built       |
-| Google sign-in                                               | ACC-04                                         | `/sign-in`. Code done December 16; the button shows once Google is set up (README, Go live, step 4, substep 4) and `GOOGLE_SIGN_IN=1` | In progress |
-| Stay signed in                                               | ACC-09                                         | Cookies, refreshed by `apps/web/proxy.ts`                                                                                               | Built       |
-| Choose your role                                             | ACC-07                                         | `/welcome`                                                                                                                              |             |
-| Change your name, delete your account                        | SET-01 (name only), ACC-12                     | `/settings`                                                                                                                             | Built       |
-| Farm, stand and CSA pages                                    | PRO-01 (no photos or hours yet), PRO-03        | `/s/[slug]`                                                                                                                             | Built       |
-| Create a page                                                |                                                | `/sell/new`                                                                                                                             | Built       |
-| Claim your farm                                              | PRO-09                                         | `/claim`, `/claim/[slug]`                                                                                                             | Built       |
-| Location, search, map, kind filter                           | DIS-01, DIS-02, DIS-03, DIS-04                 | `/search`, home page                                                                                                                    | Built       |
-| Claim and removal review                                     | ADM-01 (basic), ADM-03                         | `/admin`                                                                                                                                | Built       |
-| Privacy, terms, "your data is yours", help, contact, pricing | PRV-01, PRV-03, HLP-01, HLP-02, HLP-03, PLN-03 | `/privacy`, `/terms`, `/your-data`, `/help`, `/contact`, `/pricing`                                                           | Built       |
-| Pages search engines can read                                | SEO-01                                         | `app/sitemap.ts`, `app/robots.ts`                                                                                                     | Built       |
+| Feature                                                      | IDs                                            | Where                                                                                                                                     | Status |
+| ------------------------------------------------------------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Sign in with an emailed code                                 | ACC-01                                         | `/sign-in`                                                                                                                              | Done   |
+| Google sign-in                                               | ACC-04                                         | `/sign-in`. Code done December 16; the button shows once Google is set up (README, Go live, step 4, substep 4) and `GOOGLE_SIGN_IN=1` | QA     |
+| Stay signed in                                               | ACC-09                                         | Cookies, refreshed by `apps/web/proxy.ts`                                                                                               | Done   |
+| Choose your role                                             | ACC-07                                         | `/welcome`                                                                                                                              | Done   |
+| Change your name, delete your account                        | SET-01 (name only), ACC-12                     | `/settings`                                                                                                                             | QA     |
+| Farm, stand and CSA pages                                    | PRO-01 (no photos or hours yet), PRO-03        | `/s/[slug]`                                                                                                                             | QA     |
+| Create a page                                                |                                                | `/sell/new`                                                                                                                             | QA     |
+| Claim your farm                                              | PRO-09                                         | `/claim`, `/claim/[slug]`                                                                                                             | QA     |
+| Location, search, map, kind filter                           | DIS-01, DIS-02, DIS-03, DIS-04                 | `/search`, home page                                                                                                                    | Done   |
+| Claim and removal review                                     | ADM-01 (basic), ADM-03                         | `/admin`                                                                                                                                | QA     |
+| Privacy, terms, "your data is yours", help, contact, pricing | PRV-01, PRV-03, HLP-01, HLP-02, HLP-03, PLN-03 | `/privacy`, `/terms`, `/your-data`, `/help`, `/contact`, `/pricing`                                                           | QA     |
+| Pages search engines can read                                | SEO-01                                         | `app/sitemap.ts`, `app/robots.ts`                                                                                                     | Done   |
 
 ## 3. MVP features to build
 
 Status is one of: Not started, In progress, Done. Update it as tasks finish.
 
-| #   | Feature                                          | IDs                                  | Used by                            | Where                             | Tasks            | Status      |
-| --- | ------------------------------------------------ | ------------------------------------ | ---------------------------------- | --------------------------------- | ---------------- | ----------- |
-| M1  | Products with a unit and a price                 | CAT-01, CAT-02                       | Farmer                             | `/sell/[id]/products`           | T1, T3, T9       | Not started |
-| M2  | Pickup times (date, hours, where)                | FUL-01, PRO-04                       | Farmer adds, shopper sees          | `/sell/[id]/pickups`, farm page | T1, T3, T10, T12 | Not started |
-| M3  | How many are available for each pickup time      | CAT-04, INV-01                       | Farmer                             | `/sell/[id]/pickups/[pickupId]` | T1, T3, T11      | Not started |
-| M4  | "Reserve for pickup" on the farm page            | ORD-01, PRO-05                       | Shopper                            | `/s/[slug]`                     | T6, T12          | Not started |
-| M5  | Reserve form, with a note                        | ORD-01, ORD-07                       | Shopper                            | `/s/[slug]/reserve/[pickupId]`  | T4, T13          | Not started |
-| M6  | Pay the farm at pickup (a "how to pay" note)     | Stands in for PAY-01 to PAY-04       | Farmer writes it, shopper reads it | `/sell/[id]`, `/orders/[id]`  | T1, T3, T8, T14  | Not started |
-| M7  | Farm confirms, declines, marks picked up         | FUL-05, ORD-05                       | Farmer                             | `/sell/[id]/pickups/[pickupId]` | T4, T11          | Not started |
-| M8  | Pick and pack list                               | FUL-03, FUL-04                       | Farmer                             | `/sell/[id]/pickups/[pickupId]` | T6, T11          | Not started |
-| M9  | Your reservations, with cancel                   | ORD-04, ORD-05, ORD-08 (cancel only) | Shopper                            | `/orders`, `/orders/[id]`     | T4, T6, T14      | Not started |
-| M10 | Exact address shown only after the farm confirms | GRD-07, applied to every seller      | Shopper                            | `/orders/[id]`                  | T1, T6, T14      | Not started |
-| M11 | An email at each step                            | COM-03, ORD-03 (no reminders)        | Both                               | Notices job                       | T5, T15          | Not started |
-| M12 | Seller tabs and a "new reservations" count       | ANA-01 (light)                       | Farmer                             | `/sell`, `/sell/[id]/*`       | T8               | Not started |
+| #   | Feature                                          | IDs                                  | Used by                            | Where                             | Tasks            | Status |
+| --- | ------------------------------------------------ | ------------------------------------ | ---------------------------------- | --------------------------------- | ---------------- | ------ |
+| M1  | Products with a unit and a price                 | CAT-01, CAT-02                       | Farmer                             | `/sell/[id]/products`           | T1, T3, T9       | Done   |
+| M2  | Pickup times (date, hours, where)                | FUL-01, PRO-04                       | Farmer adds, shopper sees          | `/sell/[id]/pickups`, farm page | T1, T3, T10, T12 | Done   |
+| M3  | How many are available for each pickup time      | CAT-04, INV-01                       | Farmer                             | `/sell/[id]/pickups/[pickupId]` | T1, T3, T11      | Done   |
+| M4  | "Reserve for pickup" on the farm page            | ORD-01, PRO-05                       | Shopper                            | `/s/[slug]`                     | T6, T12          | Done   |
+| M5  | Reserve form, with a note                        | ORD-01, ORD-07                       | Shopper                            | `/s/[slug]/reserve/[pickupId]`  | T4, T13          | Done   |
+| M6  | Pay the farm at pickup (a "how to pay" note)     | Stands in for PAY-01 to PAY-04       | Farmer writes it, shopper reads it | `/sell/[id]`, `/orders/[id]`  | T1, T3, T8, T14  | Done   |
+| M7  | Farm confirms, declines, marks picked up         | FUL-05, ORD-05                       | Farmer                             | `/sell/[id]/pickups/[pickupId]` | T4, T11          | Done   |
+| M8  | Pick and pack list                               | FUL-03, FUL-04                       | Farmer                             | `/sell/[id]/pickups/[pickupId]` | T6, T11          | Done   |
+| M9  | Your reservations, with cancel                   | ORD-04, ORD-05, ORD-08 (cancel only) | Shopper                            | `/orders`, `/orders/[id]`     | T4, T6, T14      | Done   |
+| M10 | Exact address shown only after the farm confirms | GRD-07, applied to every seller      | Shopper                            | `/orders/[id]`                  | T1, T6, T14      | Done   |
+| M11 | An email at each step                            | COM-03, ORD-03 (no reminders)        | Both                               | Notices job                       | T5, T15          | Done   |
+| M12 | Seller tabs and a "new reservations" count       | ANA-01 (light)                       | Farmer                             | `/sell`, `/sell/[id]/*`       | T8               | Done   |
 
 ## 4. Rules for the MVP
 
@@ -581,3 +581,23 @@ Field errors such as "Only 4 left." show under the matching product, and the for
 ## 9. After the MVP
 
 In order: pickup reminders and expiring unanswered requests (a scheduled job in `apps/web/lib/schedule.ts`), photos, weekly pickup schedules, messages, favorites and back-in-stock alerts, CSA shares, then online payments.
+
+## 10. As built (December 18, 2026)
+
+M1 to M12 are built, covered by `packages/domain/test/reservations.test.ts` and the access tests, and walked through in a browser (T16) on `pnpm dev:local`. `pnpm check` and `cf:build` pass. T16 step 13 (real Supabase) is still to do.
+
+Decided in the plan review, and different from sections 3 to 7 above:
+
+1. **Pickups away from home don't reveal the address.** `pickup_dates.at_farm` ("This pickup is at my address", on by default). The address is shown only for pickups at the farm.
+2. **The address shows only while the reservation is `confirmed`**, not after `picked_up`. The payment note stays visible.
+3. **The address shows only if the seller chose "Only people whose reservation I accept".** As first written, the access rule would also have shown the address of sellers who chose "Nobody".
+4. **Removing a page cancels its open reservations** and emails each shopper. **Deleting an account cancels that shopper's open reservations** and emails the farm. This covers part of ACC-16.
+5. **A shopper keeps seeing pickup times they reserved for** (policy `read_reserved`), so past reservations stay listed after a farm leaves, shown as "A farm that has left".
+6. **Double taps:** `placeReservation` takes the shopper's rate-limit lock before checking whether the order exists, so two taps can't both reserve. An order ID that belongs to someone else is `not_found`.
+7. **Old quantities forms:** the stock form sends the number it showed (`was.<productId>`), and `setStock` saves only rows the farmer changed, so it can't undo a reservation made in the meantime.
+8. **An unanswered request for a past day** says "Not confirmed", not "Waiting for the farm".
+9. **The payment note** is part of the seller form ("Getting paid"), not a separate command.
+10. **The first reservation saves the shopper's name** to their profile if it was empty, so the reserve form fills it in next time.
+11. **`pnpm dev:local` never sends real email**, even if `apps/web/.env.local` has `RESEND_API_KEY`. Emails print in the terminal, as section 6 says.
+
+Also added for the screens: a "Reserve for pickup · Sat, Dec 19" link near the top of the farm page, steppers and a running total on the reserve form, confirm dialogs for Decline, the farm's Cancel and the shopper's Cancel, and a print layout for the pack list that names the farm.

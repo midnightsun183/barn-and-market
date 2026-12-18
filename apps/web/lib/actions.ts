@@ -1,8 +1,10 @@
 "use server";
 import {
-  createSeller, deleteAccount, removeSeller, requestClaimReview, requestRemoval, reviewClaim, reviewRemoval,
-  sendContactMessage, startClaim, updateProfile, updateSeller, verifyClaim, type ErrorResult,
+  addPickupDate, archiveProduct, cancelReservation, createSeller, deleteAccount, placeReservation, removePickupDate, removeSeller,
+  requestClaimReview, requestRemoval, reviewClaim, reviewRemoval, saveProduct, sendContactMessage, setStock, startClaim,
+  updateProfile, updateReservation, updateSeller, verifyClaim, type ErrorResult,
 } from "@bam/domain";
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -145,4 +147,77 @@ export async function decide(_: FormState, form: FormData): Promise<FormState> {
   const result = await run(input.claimId ? reviewClaim : reviewRemoval, input);
   if (result.ok) after(sendWaitingEmail);
   return result.ok ? { done: "Decided. They'll get an email." } : failed(form, result.error);
+}
+
+// Products, pickup times and reservations ------------------------------------------
+
+/** Rows named like "quantity.<id>" become [{ productId, quantity }]. Blank counts as 0. */
+function rows(form: FormData, prefix: string, field: string, extra?: string) {
+  return [...form.keys()]
+    .filter((k) => k.startsWith(`${prefix}.`))
+    .map((k) => {
+      const productId = k.slice(prefix.length + 1);
+      const row: Record<string, unknown> = { productId, [field]: Number(String(form.get(k) ?? "").trim() || 0) };
+      if (extra) {
+        const was = form.get(`${extra}.${productId}`);
+        if (typeof was === "string" && was !== "") row[extra] = Number(was);
+      }
+      return row;
+    });
+}
+
+export async function saveProductAction(_: FormState, form: FormData): Promise<FormState> {
+  const input = text(form);
+  const result = await run(saveProduct, { ...input, productId: input.productId || undefined });
+  if (!result.ok) return failed(form, result.error);
+  redirect(`/sell/${input.sellerId}/products?saved=${input.productId ? "edited" : "added"}`);
+}
+export async function archiveProductAction(_: FormState, form: FormData): Promise<FormState> {
+  const input = text(form);
+  const result = await run(archiveProduct, input);
+  if (!result.ok) return failed(form, result.error);
+  redirect(`/sell/${input.sellerId}/products?saved=removed`);
+}
+export async function addPickupDateAction(_: FormState, form: FormData): Promise<FormState> {
+  const input = text(form);
+  const result = await run(addPickupDate, { ...input, atFarm: form.get("atFarm") === "on" });
+  if (!result.ok) return failed(form, result.error);
+  redirect(`/sell/${input.sellerId}/pickups/${result.data.id}?added=1`);
+}
+export async function removePickupDateAction(_: FormState, form: FormData): Promise<FormState> {
+  const input = text(form);
+  const result = await run(removePickupDate, input);
+  if (!result.ok) return failed(form, result.error);
+  redirect(`/sell/${input.sellerId}/pickups?removed=1`);
+}
+export async function saveStockAction(_: FormState, form: FormData): Promise<FormState> {
+  const input = text(form);
+  const result = await run(setStock, { sellerId: input.sellerId, pickupDateId: input.pickupDateId, items: rows(form, "available", "available", "was") });
+  if (!result.ok) return failed(form, result.error);
+  revalidatePath(`/sell/${input.sellerId}/pickups/${input.pickupDateId}`);
+  return { done: result.data.changed === 0 ? "Nothing changed." : "Saved. Shoppers see the new numbers now." };
+}
+export async function updateReservationAction(_: FormState, form: FormData): Promise<FormState> {
+  const input = text(form);
+  const result = await run(updateReservation, input);
+  if (result.ok) after(sendWaitingEmail);
+  revalidatePath(`/sell/${input.sellerId}/pickups/${input.pickupDateId}`);
+  return result.ok ? {} : failed(form, result.error);
+}
+
+export async function reserveAction(_: FormState, form: FormData): Promise<FormState> {
+  const input = text(form);
+  const result = await run(placeReservation, {
+    orderId: input.orderId, pickupDateId: input.pickupDateId, shopperName: input.shopperName, note: input.note, items: rows(form, "quantity", "quantity"),
+  });
+  if (!result.ok) return failed(form, result.error);
+  after(sendWaitingEmail);
+  redirect(`/orders/${result.data.orderId}?new=1`);
+}
+export async function cancelReservationAction(_: FormState, form: FormData): Promise<FormState> {
+  const orderId = String(form.get("orderId") ?? "");
+  const result = await run(cancelReservation, { orderId });
+  if (!result.ok) return failed(form, result.error);
+  after(sendWaitingEmail);
+  redirect(`/orders/${orderId}?cancelled=1`);
 }

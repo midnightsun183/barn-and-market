@@ -29,6 +29,7 @@ const details = {
   }),
   address: z.string().trim().max(300, "That address is too long.").default("").transform((v) => v || null),
   visibility: z.enum(["exact", "area", "on_acceptance"]).default("area"),
+  paymentNote: z.string().trim().max(300, "Please use 300 characters or fewer.").default(""),
 };
 
 /** Public links must never change, so a slug is chosen once and kept through renames. */
@@ -60,6 +61,7 @@ export const createSeller = defineCommand({
         description: input.description,
         offerings: input.offerings,
         website_url: input.website,
+        payment_note: input.paymentNote,
       })
       .returning(["id", "slug"])
       .executeTakeFirstOrThrow();
@@ -76,7 +78,7 @@ export const updateSeller = defineCommand({
   async run(ctx, input) {
     const seller = await ctx.trx
       .updateTable("seller_accounts")
-      .set({ name: input.name, description: input.description, offerings: input.offerings, website_url: input.website })
+      .set({ name: input.name, description: input.description, offerings: input.offerings, website_url: input.website, payment_note: input.paymentNote })
       .where("id", "=", input.sellerId)
       .returning(["id", "slug", "kind"])
       .executeTakeFirstOrThrow();

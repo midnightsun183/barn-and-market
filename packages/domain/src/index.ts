@@ -4,5 +4,6 @@ export * from "./errors.ts";
 export * from "./notices/templates.ts";
 export * from "./queries/directory.ts";
 export * from "./queries/people.ts";
+export * from "./queries/shop.ts";
 export * from "./rules/index.ts";
 export * from "./usda/parse.ts";

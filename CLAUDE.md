@@ -10,7 +10,7 @@ Read `docs/PHASE-1-PLAN.md` (what and when) and `docs/PHASE-1-ENGINEERING.md` (h
 
 ## Status
 
-Release 1 (Find farms) is built and tested locally; nothing is deployed. The code is set up for Cloudflare Workers (December 16), but no Cloudflare account is connected yet. Releases 2 and 3 aren't started. Differences from the plan are in `docs/PHASE-1-ENGINEERING.md` sections 16 (as built) and 17 (Cloudflare). A `.git` folder already exists; don't re-initialize it.
+Release 1 (Find farms) and the reservations MVP (`docs/plans/MVP.md`: products, pickup times, stock, reserve for pickup, farm confirms, email at each step, pay at pickup) are built and tested locally; nothing is deployed. The MVP leaves out reminders, expiry, weekly schedules, photos, messages, CSA shares and payments (MVP.md section 5); decisions that differ from the plan are in MVP.md section 10. The code is set up for Cloudflare Workers (December 16), but no Cloudflare account is connected yet. Releases 2 and 3 aren't started. Differences from the plan are in `docs/PHASE-1-ENGINEERING.md` sections 16 (as built) and 17 (Cloudflare). A `.git` folder already exists; don't re-initialize it.
 
 Run `pnpm dev:local` for the whole site with no accounts (`--worker` runs it in Cloudflare's runtime, on Linux or WSL), and `pnpm check` before finishing any change. After editing a migration, run `pnpm db:types`. After changing anything that runs on Cloudflare, also run `pnpm --filter @bam/web cf:build`.
 
@@ -32,6 +32,7 @@ docs/
   PHASE-1-PLAN.md         THE current plan: releases, product rules, errors
   PHASE-1-ENGINEERING.md  how it is built: permissions, data, tests, build order
   PROJECT-INFO.md         decisions: name, scope, stack, design rules, sourcing rules
+  security/               security review log, dependency audit, security updates and TODO
   design/
     barn-and-market-home-v8-boutique.html   approved home page, desktop (draft 8)
     barn-and-market-home-v8-phone.html      approved home page, 390 px phone (draft 8)

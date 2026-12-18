@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatDistance, parseWhere, publicLocation, slugify, stateCode } from "../src/rules/index.ts";
+import * as s from "../src/rules/shop.ts";
 import { parseUsda, redactContact, SeedSchemaError, townFromAddress } from "../src/usda/parse.ts";
 import { renderNotice } from "../src/notices/templates.ts";
 import { usdaRow } from "./setup.ts";
@@ -103,4 +104,42 @@ describe("emails", () => {
     expect(renderNotice("team_claim", { farm: "A\r\nBcc: x@y.z" }, site).subject).not.toMatch(/[\r\n]/);
   });
   it("fails loudly on an unknown kind", () => expect(() => renderNotice("nope", {}, site)).toThrow());
+});
+
+describe("shop rules", () => {
+  it.each([["3.50", 350], ["$3.50", 350], ["3", 300], ["3.5", 350], [" 12.05 ", 1205], ["0", 0], ["9999.99", 999999]] as const)("reads %s as %i cents", (text, cents) => {
+    expect(s.toCents(text)).toBe(cents);
+  });
+  it.each(["", "abc", "3.505", "-1", "10000", "1,000", "3.", "$"])("refuses the price %j", (text) => expect(s.toCents(text)).toBeNull());
+  it("formats money and prices", () => {
+    expect(s.formatCents(350)).toBe("$3.50");
+    expect(s.formatCents(123456)).toBe("$1,234.56");
+    expect(s.formatPrice(600, "half_dozen")).toBe("$6.00 / half dozen");
+  });
+  it("formats a pickup time without shifting the day", () => {
+    expect(s.formatPickup({ pickupOn: "2026-12-19", startsAt: "09:00:00", endsAt: "12:00" })).toBe("Saturday, December 19 · 9:00 AM to 12:00 PM");
+    expect(s.formatTime("00:30")).toBe("12:30 AM");
+    expect(s.formatTime("13:05:00")).toBe("1:05 PM");
+  });
+  it("finds today in US Eastern time", () => {
+    expect(s.todayEastern(new Date("2026-12-20T03:00:00Z"))).toBe("2026-12-19");
+    expect(s.todayEastern(new Date("2026-12-20T06:00:00Z"))).toBe("2026-12-20");
+    expect(s.addDays("2026-12-31", 1)).toBe("2027-01-01");
+  });
+
+  const allowed = [
+    ["requested", "confirmed", "farm"], ["requested", "declined", "farm"], ["requested", "cancelled", "shopper"],
+    ["confirmed", "picked_up", "farm"], ["confirmed", "cancelled", "farm"], ["confirmed", "cancelled", "shopper"],
+  ];
+  it("allows exactly the moves in the table, and no others", () => {
+    for (const from of s.ORDER_STATUSES) for (const to of s.ORDER_STATUSES) for (const by of ["farm", "shopper"] as const) {
+      const expected = allowed.some(([f, t, b]) => f === from && t === to && b === by);
+      expect(s.canMove(from, to, by), `${from} -> ${to} by ${by}`).toBe(expected);
+    }
+  });
+  it("calls an unanswered request for a past day 'Not confirmed'", () => {
+    expect(s.statusLabel("requested", "2026-12-19", "2026-12-20")).toBe("Not confirmed");
+    expect(s.statusLabel("requested", "2026-12-20", "2026-12-20")).toBe("Waiting for the farm");
+    expect(s.statusLabel("confirmed", "2026-12-19", "2026-12-20")).toBe("Confirmed");
+  });
 });

@@ -13,9 +13,11 @@ const main = [
 
 export async function Header() {
   await connection(); // every page shows who is signed in, so none can be prebuilt
-  const account = (await getPerson().catch(() => null)) ? (["/settings", "Account"] as const) : (["/sign-in", "Sign in"] as const);
+  const signedIn = Boolean(await getPerson().catch(() => null));
+  const account = signedIn ? (["/settings", "Account"] as const) : (["/sign-in", "Sign in"] as const);
+  const mine = signedIn ? [["/orders", "Reservations"] as const] : [];
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-paper md:static">
+    <header className="sticky top-0 z-20 border-b border-line bg-paper print:hidden md:static">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:bg-ink focus:text-paper focus:px-4 focus:py-3">
         Skip to content
       </a>
@@ -29,9 +31,10 @@ export async function Header() {
             <Link key={href} href={href} className="py-2 hover:text-clay">{label}</Link>
           ))}
           <span aria-hidden="true" className="h-[18px] w-px bg-line-deep" />
+          {mine.map(([href, label]) => <Link key={href} href={href} className="py-2 hover:text-clay">{label}</Link>)}
           <Link href={account[0]} className="py-2 hover:text-clay">{account[1]}</Link>
         </nav>
-        <PhoneMenu links={[...main, account]} />
+        <PhoneMenu links={[...main, ...mine, account]} />
       </div>
     </header>
   );
@@ -45,7 +48,7 @@ const columns = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-line">
+    <footer className="border-t border-line print:hidden">
       <div className="wrap grid grid-cols-2 gap-7 pb-28 pt-8 text-sm md:grid-cols-4 md:pb-14 md:pt-12">
         <div className="col-span-2 flex flex-col gap-2 md:col-span-1">
           <Wordmark className="text-[22px]" />

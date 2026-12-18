@@ -18,6 +18,10 @@ export default async function Settings() {
         <NameForm name={profile?.display_name ?? ""} />
       </Section>
 
+      <Section id="reservations" title="Reservations" lead="Food you've reserved from farms.">
+        <Link href="/orders" className="btn-line self-start max-md:w-full">Your reservations</Link>
+      </Section>
+
       <Section id="pages" title="Farm pages" lead="Edit, share or remove the pages you run.">
         {farms.length > 0 ? (
           <ul className="border-b border-line">

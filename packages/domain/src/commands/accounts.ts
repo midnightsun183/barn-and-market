@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineCommand, person } from "../command.ts";
 import { removeListing } from "./removals.ts";
+import { cancelShopperReservations } from "./reservations.ts";
 
 const displayName = z.string().trim().max(80, "Please use 80 characters or fewer.");
 
@@ -64,6 +65,7 @@ export const deleteAccount = defineCommand({
         ),
       )
       .execute();
+    await cancelShopperReservations(ctx, id);
     for (const { seller_account_id } of owned) await removeListing(ctx, seller_account_id);
     await ctx.trx.deleteFrom("memberships").where("profile_id", "=", id).execute();
     await ctx.trx.deleteFrom("claims").where("profile_id", "=", id).execute();

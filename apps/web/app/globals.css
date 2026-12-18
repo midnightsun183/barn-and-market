@@ -46,6 +46,8 @@
   .btn-dark:active:not(:disabled), .btn-line:active:not(:disabled), .btn-danger:active:not(:disabled), .btn-danger-line:active:not(:disabled) { transform: scale(0.98); }
   /* Settings-style sections: what it is on the left, the controls on the right. Stacks on phones. */
   .section { @apply grid gap-5 border-t border-line py-8 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-10 md:py-10; }
+  /* Under the farm tabs the tab line already separates; a second rule would double it. */
+  .tabs ~ .section:first-of-type, .tabs ~ form > .section:first-of-type { @apply border-t-0; }
   .section-title { @apply text-[22px] md:text-2xl; }
   .section-lead { @apply mt-2 text-[15px] leading-relaxed text-body; }
   .dialog { @apply m-auto w-[calc(100%-2rem)] max-w-[30rem] rounded-md border border-line bg-card p-6 text-ink shadow-[0_18px_50px_-12px_rgb(43_38_34/0.35)] md:p-8; }

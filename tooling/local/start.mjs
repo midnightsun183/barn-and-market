@@ -105,6 +105,8 @@ const env = {
   SITE_URL: process.env.SITE_URL ?? "http://localhost:3000",
   NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "local", SUPABASE_SECRET_KEY: "local",
   GOOGLE_SIGN_IN: "1",
+  // Never send real email from a local run, even if apps/web/.env.local has a key: emails print here instead.
+  RESEND_API_KEY: "",
 };
 const run = (args, cwd = root) => spawn(process.execPath, args, { cwd, env, stdio: "inherit" });
 if ((await sql.query("select 1 from seller_accounts limit 1")).rows.length === 0) {

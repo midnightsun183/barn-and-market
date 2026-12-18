@@ -3,9 +3,11 @@ import { defineCommand, type Context } from "../command.ts";
 import { InvalidTransitionError, NotFoundError } from "../errors.ts";
 import { limit } from "../limits.ts";
 import { addNotice } from "../notices/add.ts";
+import { cancelSellerReservations } from "./reservations.ts";
 
-/** Take a farm off the site, forget its address and stop it from ever being imported again. */
+/** Take a farm off the site, cancel its open reservations, forget its address and stop it from ever being imported again. */
 export async function removeListing(ctx: Context, sellerId: string): Promise<void> {
+  await cancelSellerReservations(ctx, sellerId);
   await ctx.trx
     .updateTable("seller_accounts")
     .set({ status: "removed", description: "", offerings: "", website_url: null })

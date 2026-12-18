@@ -15,7 +15,7 @@ export const SettingsPage = ({ back, title, lead, actions, children }: {
 }) => (
   <div className="mx-auto max-w-[920px] px-5 pb-12 pt-6 md:pb-20 md:pt-10">
     {back && (
-      <Link href={back.href} className="-ml-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-[15px] text-muted no-underline hover:text-clay">
+      <Link href={back.href} className="-ml-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-[15px] text-muted no-underline hover:text-clay print:hidden">
         <span aria-hidden="true">&larr;</span> {back.label}
       </Link>
     )}
@@ -31,8 +31,8 @@ export const SettingsPage = ({ back, title, lead, actions, children }: {
 );
 
 /** One block of settings: a heading and a sentence on the left, the controls on the right. */
-export const Section = ({ id, title, lead, children }: { id?: string; title: string; lead?: ReactNode; children: ReactNode }) => (
-  <section id={id} className="section" aria-labelledby={id ? `${id}-title` : undefined}>
+export const Section = ({ id, title, lead, className = "", children }: { id?: string; title: string; lead?: ReactNode; className?: string; children: ReactNode }) => (
+  <section id={id} className={`section ${className}`} aria-labelledby={id ? `${id}-title` : undefined}>
     <div>
       <h2 id={id ? `${id}-title` : undefined} className="disp section-title">{title}</h2>
       {lead && <p className="section-lead">{lead}</p>}

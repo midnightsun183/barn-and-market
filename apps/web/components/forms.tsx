@@ -1,8 +1,7 @@
 "use client";
-import { KIND_LABEL, KINDS } from "@bam/domain/rules";
-import { STATES } from "@bam/domain/rules";
+import { formatCents, formatPrice, KIND_LABEL, KINDS, STATES, UNIT_LABEL, UNITS, unitLabel } from "@bam/domain/rules";
 import Link from "next/link";
-import { createContext, useActionState, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useActionState, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import * as act from "@/lib/actions";
 import type { FormState } from "@/lib/actions";
 import { Section } from "./page";
@@ -178,12 +177,12 @@ export const NameForm = ({ name }: { name: string }) => (
 );
 
 /** A button that opens a native dialog. Escape, the backdrop and Cancel all close it. */
-export function ConfirmDialog({ trigger, title, children }: { trigger: string; title: string; children: ReactNode }) {
+export function ConfirmDialog({ trigger, title, look = "danger", children }: { trigger: string; title: string; look?: "danger" | "line"; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const titleId = `${trigger.replace(/\W+/g, "-").toLowerCase()}-title`;
+  const titleId = useId();
   return (
     <>
-      <button type="button" className="btn-danger-line self-start max-md:w-full" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>{trigger}</button>
+      <button type="button" className={`${look === "line" ? "btn-line" : "btn-danger-line"} self-start max-md:w-full`} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>{trigger}</button>
       <dialog ref={dialog} className="dialog" aria-labelledby={titleId} onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}>
         <h2 id={titleId} className="disp text-[26px]">{title}</h2>
         <div className="mt-3">{children}</div>
@@ -209,7 +208,7 @@ export const RemoveSellerForm = ({ sellerId, name }: { sellerId: string; name: s
 
 export interface SellerValues {
   id: string; kind: string; name: string; description: string; offerings: string; website_url: string | null;
-  town: string; state: string; address: string | null; visibility: string;
+  town: string; state: string; address: string | null; visibility: string; payment_note: string;
 }
 export function SellerForm({ seller, kind }: { seller?: SellerValues; kind?: string }) {
   return (
@@ -236,9 +235,12 @@ export function SellerForm({ seller, kind }: { seller?: SellerValues; kind?: str
         <Field name="address" label="Street address (optional)" hint="Kept private unless you choose otherwise below." value={seller?.address ?? ""} autoComplete="street-address" />
         <Choices name="visibility" legend="Who can see your street address?" value={seller?.visibility ?? "area"} options={[
           { value: "area", label: "Nobody. Show my town only", hint: "A good choice if you live where you grow." },
-          { value: "on_acceptance", label: "Only people whose reservation I accept", hint: "Reservations are coming later. Until then, we show your town only." },
+          { value: "on_acceptance", label: "Only people whose reservation I accept", hint: "Shoppers see it after you confirm their reservation, for pickups at your place." },
           { value: "exact", label: "Everyone", hint: "For a stand or market people can walk up to. Markets always show their address. Backyard gardens never do." },
         ]} />
+      </Section>
+      <Section title="Getting paid" lead="Shoppers pay you directly at pickup. We don't handle the money.">
+        <Field as="textarea" name="paymentNote" label="How people pay you" hint="Shoppers see this after you confirm their reservation. For example: Cash or Venmo @miller-farm." value={seller?.payment_note} maxLength={300} counter />
       </Section>
       <SaveBar>
         <Submit busy={seller ? "Saving…" : "Creating…"} full={false}>{seller ? "Save changes" : "Create page"}</Submit>
@@ -338,5 +340,188 @@ export const DecideForm = ({ idName, id }: { idName: "claimId" | "requestId"; id
         </div>
       </div>
     )}
+  </Form>
+);
+
+// Products, pickup times and reservations ------------------------------------------
+
+export interface ProductValues { id: string; name: string; unit: string; price_cents: number; description: string }
+export function ProductForm({ sellerId, product }: { sellerId: string; product?: ProductValues }) {
+  return (
+    <Form action={act.saveProductAction} track={Boolean(product)}>
+      <Hidden name="sellerId" value={sellerId} />
+      {product && <Hidden name="productId" value={product.id} />}
+      <Field name="name" label="Name" hint="What shoppers look for, like Eggs or Wildflower honey." value={product?.name} maxLength={80} autoComplete="off" />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field name="price" label="Price" hint="In dollars, for one unit." value={product ? (product.price_cents / 100).toFixed(2) : ""} inputMode="decimal" autoComplete="off" placeholder="6.00" />
+        <Field as="select" name="unit" label="Sold by the" value={product?.unit ?? "each"}>
+          {UNITS.map((u) => <option key={u} value={u}>{UNIT_LABEL[u]}</option>)}
+        </Field>
+      </div>
+      <Field as="textarea" name="description" label="Description (optional)" hint="Variety, size, how it's grown. The first line shows in lists." value={product?.description} maxLength={500} counter />
+      <Submit busy="Saving…">{product ? "Save" : "Add product"}</Submit>
+    </Form>
+  );
+}
+export const ArchiveProductForm = ({ sellerId, productId }: { sellerId: string; productId: string }) => (
+  <Form action={act.archiveProductAction}>
+    <Hidden name="sellerId" value={sellerId} /><Hidden name="productId" value={productId} />
+    <Submit look="line" busy="Removing…">Remove this product</Submit>
+  </Form>
+);
+
+function Checkbox({ name, label, hint, checked }: { name: string; label: string; hint?: string; checked: boolean }) {
+  const { state } = useContext(State);
+  const current = state.values ? state.values[name] === "on" : checked;
+  return (
+    <label key={String(current)} className="flex cursor-pointer gap-3 rounded-sm border border-line-deep bg-card p-4 transition-colors hover:border-ink/50 has-checked:border-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-denim">
+      <input type="checkbox" name={name} defaultChecked={current} className="mt-1 size-4 flex-none accent-[#2B2622] focus-visible:outline-none" />
+      <span>
+        <span className="block font-medium">{label}</span>
+        {hint && <span className="mt-0.5 block text-sm leading-normal text-muted">{hint}</span>}
+      </span>
+    </label>
+  );
+}
+
+export function PickupDateForm({ sellerId, today, lastDay, hidesAddress }: { sellerId: string; today: string; lastDay: string; hidesAddress: boolean }) {
+  return (
+    <Form action={act.addPickupDateAction}>
+      <Hidden name="sellerId" value={sellerId} />
+      <Field name="date" label="Date" type="date" min={today} max={lastDay} value={today} />
+      <div className="grid grid-cols-2 gap-5">
+        <Field name="startsAt" label="Starts" type="time" value="09:00" step={900} />
+        <Field name="endsAt" label="Ends" type="time" value="12:00" step={900} />
+      </div>
+      <Field name="whereNote" label="Where" hint="Where shoppers collect, like 'Farm stand at the end of our drive' or 'Ithaca Farmers Market, booth 12'." value="At the farm" maxLength={200} />
+      <Checkbox name="atFarm" checked label="This pickup is at my address"
+        hint={hidesAddress ? "Shoppers see your street address once you confirm. Untick it for a market or drop-off, so they never do." : "Untick it for a market or drop-off."} />
+      <Submit busy="Adding…">Add pickup time</Submit>
+    </Form>
+  );
+}
+export const RemovePickupForm = ({ sellerId, pickupDateId }: { sellerId: string; pickupDateId: string }) => (
+  <Form action={act.removePickupDateAction}>
+    <Hidden name="sellerId" value={sellerId} /><Hidden name="pickupDateId" value={pickupDateId} />
+    <Submit look="line" busy="Removing…">Remove this pickup time</Submit>
+  </Form>
+);
+
+export interface StockRow { id: string; name: string; unit: string; available: number; reserved: number }
+export function StockForm({ sellerId, pickupDateId, rows }: { sellerId: string; pickupDateId: string; rows: StockRow[] }) {
+  return (
+    <Form action={act.saveStockAction} track>
+      <Hidden name="sellerId" value={sellerId} /><Hidden name="pickupDateId" value={pickupDateId} />
+      <ul className="border-b border-line">
+        {rows.map((r) => <StockLine key={`${r.id}:${r.available}`} row={r} />)}
+      </ul>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <Submit busy="Saving…">Save quantities</Submit>
+        <SaveStatus />
+      </div>
+    </Form>
+  );
+}
+function StockLine({ row: r }: { row: StockRow }) {
+  const { state } = useContext(State);
+  const name = `available.${r.id}`;
+  const error = state.error?.fields?.[name];
+  return (
+    <li className="grid grid-cols-[minmax(0,1fr)_6.5rem] items-center gap-x-4 gap-y-1 border-t border-line py-3.5">
+      <label htmlFor={name} className="min-w-0">
+        <span className="block font-medium break-words">{r.name} <span className="font-normal text-muted">· {unitLabel(r.unit)}</span></span>
+        <span className="block text-sm text-muted">{r.reserved > 0 ? `${r.reserved} reserved so far` : "None reserved yet"}</span>
+      </label>
+      <Hidden name={`was.${r.id}`} value={String(r.available)} />
+      <input id={name} name={name} type="number" inputMode="numeric" min={0} max={9999} defaultValue={state.values?.[name] ?? String(r.available)}
+        aria-invalid={Boolean(error)} aria-describedby={error ? `${name}-error` : undefined} className="field text-right tabular-nums" />
+      {error && <p id={`${name}-error`} className="col-span-2 text-sm text-rust">{error}</p>}
+    </li>
+  );
+}
+
+/** One button that moves a reservation. Decline and cancel ask first: the shopper gets an email and it can't be undone. */
+export function ReservationAction({ sellerId, pickupDateId, orderId, to, label, look, ask }: {
+  sellerId: string; pickupDateId: string; orderId: string; to: string; label: string; look: Look; ask?: { title: string; body: string };
+}) {
+  const form = (
+    <Form action={act.updateReservationAction} className="flex flex-col gap-3">
+      <Hidden name="sellerId" value={sellerId} /><Hidden name="pickupDateId" value={pickupDateId} />
+      <Hidden name="orderId" value={orderId} /><Hidden name="to" value={to} />
+      {ask && <p className="leading-relaxed text-body">{ask.body}</p>}
+      <Submit look={ask ? "danger" : look} busy="One moment…" wide={Boolean(ask)}>{label}</Submit>
+    </Form>
+  );
+  return ask ? <ConfirmDialog trigger={label} title={ask.title} look="line">{form}</ConfirmDialog> : form;
+}
+
+export interface ReserveProduct { id: string; name: string; unit: string; price_cents: number; description: string; available: number }
+export function ReserveForm({ orderId, pickupDateId, products, name, payLine }: {
+  orderId: string; pickupDateId: string; products: ReserveProduct[]; name: string; payLine: string;
+}) {
+  const [qty, setQty] = useState<Record<string, number>>({});
+  const total = products.reduce((sum, p) => sum + p.price_cents * (qty[p.id] ?? 0), 0);
+  const count = Object.values(qty).reduce((a, b) => a + b, 0);
+  return (
+    <Form action={act.reserveAction} className="flex flex-col gap-7">
+      {(s) => (
+        <>
+          <Hidden name="orderId" value={orderId} /><Hidden name="pickupDateId" value={pickupDateId} />
+          <fieldset className="flex flex-col">
+            <legend className="mb-1 text-[15px] font-medium">What you&rsquo;d like</legend>
+            {s.error?.fields?.form && <p className="mb-2 text-sm text-rust">{s.error.fields.form}</p>}
+            <ul className="border-b border-line">
+              {products.map((p) => (
+                <QuantityLine key={p.id} product={p} start={Number(s.values?.[`quantity.${p.id}`] ?? 0)} onChange={(n) => setQty((q) => ({ ...q, [p.id]: n }))} />
+              ))}
+            </ul>
+          </fieldset>
+          <Field name="shopperName" label="Your name" hint="So the farm knows who's picking up." value={name} maxLength={80} autoComplete="name" />
+          <Field as="textarea" name="note" label="Note (optional)" hint="Anything the farm should know, like a phone number for pickup day." maxLength={500} counter />
+          <div className="sticky bottom-[calc(73px+env(safe-area-inset-bottom))] z-[5] -mx-5 flex flex-col gap-3 border-t border-line bg-paper/95 px-5 py-4 backdrop-blur-sm md:static md:mx-0 md:px-0">
+            <p className="flex items-baseline justify-between gap-4" aria-live="polite">
+              <span className="text-[15px] text-body">{count === 0 ? "Nothing chosen yet" : `${count} item${count === 1 ? "" : "s"}`}</span>
+              <span className="disp text-2xl tabular-nums">{formatCents(total)}</span>
+            </p>
+            <p className="text-sm leading-normal text-muted">{payLine}</p>
+            <Submit busy="Reserving…" wide>Reserve</Submit>
+          </div>
+        </>
+      )}
+    </Form>
+  );
+}
+function QuantityLine({ product: p, start, onChange }: { product: ReserveProduct; start: number; onChange: (n: number) => void }) {
+  const { state } = useContext(State);
+  const name = `quantity.${p.id}`;
+  const error = state.error?.fields?.[name];
+  const [n, setN] = useState(Math.min(start, p.available));
+  useEffect(() => onChange(n), [n]); // eslint-disable-line react-hooks/exhaustive-deps
+  const set = (v: number) => setN(Math.max(0, Math.min(p.available, Number.isFinite(v) ? Math.trunc(v) : 0)));
+  const step = "flex size-11 flex-none items-center justify-center rounded-sm border border-line-deep bg-card text-lg leading-none transition-colors hover:border-ink disabled:cursor-default disabled:opacity-40";
+  return (
+    <li className="flex flex-col gap-1.5 border-t border-line py-4">
+      <div className="flex items-center justify-between gap-4">
+        <label htmlFor={name} className="min-w-0">
+          <span className="block font-medium break-words">{p.name}</span>
+          <span className="block text-sm text-muted tabular-nums">{formatPrice(p.price_cents, p.unit)} · {p.available} left</span>
+        </label>
+        <div className="flex flex-none items-center gap-1.5">
+          <button type="button" className={step} onClick={() => set(n - 1)} disabled={n === 0} aria-label={`One fewer ${p.name}`}>&minus;</button>
+          <input id={name} name={name} type="number" inputMode="numeric" min={0} max={p.available} value={n} onChange={(e) => set(Number(e.target.value))}
+            aria-invalid={Boolean(error)} aria-describedby={error ? `${name}-error` : undefined} className="field w-14 px-1 text-center tabular-nums" />
+          <button type="button" className={step} onClick={() => set(n + 1)} disabled={n >= p.available} aria-label={`One more ${p.name}`}>+</button>
+        </div>
+      </div>
+      {p.description && <p className="text-sm leading-normal text-body">{p.description}</p>}
+      {error && <p id={`${name}-error`} className="text-sm text-rust">{error}</p>}
+    </li>
+  );
+}
+
+export const CancelReservationForm = ({ orderId }: { orderId: string }) => (
+  <Form action={act.cancelReservationAction}>
+    <Hidden name="orderId" value={orderId} />
+    <Submit look="danger" busy="Cancelling…" wide>Cancel reservation</Submit>
   </Form>
 );

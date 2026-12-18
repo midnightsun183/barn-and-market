@@ -31,6 +31,8 @@ export type MemberRole = "owner" | "staff";
 
 export type NoticeStatus = "failed" | "pending" | "sent";
 
+export type OrderStatus = "cancelled" | "confirmed" | "declined" | "picked_up" | "requested";
+
 export type PrimaryRole = "business" | "gardener" | "grower" | "shopper";
 
 export type RequestStatus = "approved" | "open" | "rejected";
@@ -100,6 +102,42 @@ export interface Notices {
   unique_key: string;
 }
 
+export interface OrderItems {
+  name: string;
+  order_id: string;
+  price_cents: number;
+  product_id: string;
+  quantity: number;
+  seller_account_id: string;
+  unit: string;
+}
+
+export interface Orders {
+  created_at: Generated<Timestamp>;
+  id: string;
+  note: Generated<string>;
+  pickup_date_id: string;
+  seller_account_id: string;
+  shopper_id: string | null;
+  shopper_name: string;
+  status: Generated<OrderStatus>;
+  total_cents: number;
+  updated_at: Generated<Timestamp>;
+}
+
+export interface PickupDates {
+  at_farm: Generated<boolean>;
+  created_at: Generated<Timestamp>;
+  deleted_at: Timestamp | null;
+  ends_at: string;
+  id: Generated<string>;
+  pickup_on: Timestamp;
+  seller_account_id: string;
+  starts_at: string;
+  updated_at: Generated<Timestamp>;
+  where_note: Generated<string>;
+}
+
 export interface Places {
   created_at: Generated<Timestamp>;
   id: Generated<string>;
@@ -117,6 +155,18 @@ export interface Places {
 export interface PrivatePlaces {
   address: string;
   place_id: string;
+  updated_at: Generated<Timestamp>;
+}
+
+export interface Products {
+  archived_at: Timestamp | null;
+  created_at: Generated<Timestamp>;
+  description: Generated<string>;
+  id: Generated<string>;
+  name: string;
+  price_cents: number;
+  seller_account_id: string;
+  unit: string;
   updated_at: Generated<Timestamp>;
 }
 
@@ -169,10 +219,32 @@ export interface SellerAccounts {
   kind: SellerKind;
   name: string;
   offerings: Generated<string>;
+  payment_note: Generated<string>;
   slug: string;
   status: SellerStatus;
   updated_at: Generated<Timestamp>;
   website_url: string | null;
+}
+
+export interface StockDays {
+  available: number;
+  pickup_date_id: string;
+  product_id: string;
+  seller_account_id: string;
+  updated_at: Generated<Timestamp>;
+}
+
+export interface StockEvents {
+  actor_id: string | null;
+  available_after: number;
+  change: number;
+  created_at: Generated<Timestamp>;
+  id: Generated<Int8>;
+  order_id: string | null;
+  pickup_date_id: string;
+  product_id: string;
+  reason: string;
+  seller_account_id: string;
 }
 
 export interface Towns {
@@ -195,14 +267,20 @@ export interface DB {
   job_runs: JobRuns;
   memberships: Memberships;
   notices: Notices;
+  order_items: OrderItems;
+  orders: Orders;
+  pickup_dates: PickupDates;
   places: Places;
   private_places: PrivatePlaces;
+  products: Products;
   profiles: Profiles;
   rate_events: RateEvents;
   removal_requests: RemovalRequests;
   removed_farms: RemovedFarms;
   seeded_farms: SeededFarms;
   seller_accounts: SellerAccounts;
+  stock_days: StockDays;
+  stock_events: StockEvents;
   towns: Towns;
   zip_codes: ZipCodes;
 }
