@@ -2,24 +2,40 @@
 import { KIND_LABEL, KINDS } from "@bam/domain/rules";
 import { STATES } from "@bam/domain/rules";
 import Link from "next/link";
-import { createContext, useActionState, useContext, useEffect, useRef, type ReactNode } from "react";
+import { createContext, useActionState, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import * as act from "@/lib/actions";
 import type { FormState } from "@/lib/actions";
+import { Section } from "./page";
 
-const State = createContext<{ state: FormState; pending: boolean }>({ state: {}, pending: false });
+const State = createContext<{ state: FormState; pending: boolean; dirty: boolean }>({ state: {}, pending: false, dirty: false });
 
-/** One form: shows what went wrong, keeps what was typed and blocks a double click. */
-function Form({ action, start = {}, children }: { action: (s: FormState, f: FormData) => Promise<FormState>; start?: FormState; children: ReactNode | ((s: FormState) => ReactNode) }) {
+/**
+ * One form: shows what went wrong, keeps what was typed and blocks a double click.
+ * With `track`, it also remembers unsaved typing and warns before the page is left.
+ */
+function Form({ action, start = {}, track = false, className = "flex flex-col gap-5", children }: {
+  action: (s: FormState, f: FormData) => Promise<FormState>; start?: FormState; track?: boolean; className?: string;
+  children: ReactNode | ((s: FormState) => ReactNode);
+}) {
   const [state, submit, pending] = useActionState(action, start);
+  // The result that was on screen when the person last typed. A newer successful save means it's all saved.
+  const [editedIn, setEditedIn] = useState<FormState | null>(null);
+  const dirty = editedIn !== null && (editedIn === state || !state.done);
   const message = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (state.error || state.done) message.current?.focus();
   }, [state]);
+  useEffect(() => {
+    if (!track || !dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [track, dirty]);
   return (
-    <State value={{ state, pending }}>
-      <form action={submit} noValidate className="flex flex-col gap-5">
+    <State value={{ state, pending, dirty }}>
+      <form action={submit} noValidate className={className} onInput={track ? () => setEditedIn(state) : undefined}>
         {(state.error || state.done) && (
-          <div ref={message} tabIndex={-1} role={state.error ? "alert" : "status"} className={`rounded-sm border px-4 py-3 text-[15px] outline-none ${state.error ? "border-rust bg-[#F9E9E0] text-rust" : "border-mist-line bg-mist text-denim"}`}>
+          <div ref={message} tabIndex={-1} role={state.error ? "alert" : "status"} className={`rounded-sm border px-4 py-3 text-[15px] leading-relaxed outline-none ${state.error ? "border-rust bg-[#F9E9E0] text-rust" : "border-mist-line bg-mist text-denim"}`}>
             {state.error?.message ?? state.done}
             {state.error?.code === "session_expired" && <> <Link href="/sign-in" className="link">Sign in</Link></>}
           </div>
@@ -29,20 +45,33 @@ function Form({ action, start = {}, children }: { action: (s: FormState, f: Form
     </State>
   );
 }
-function Field({ name, label, hint, value = "", as = "input", children, ...rest }: { name: string; label: string; hint?: string; value?: string; as?: "input" | "textarea" | "select"; children?: ReactNode } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "name">) {
+function Field({ name, label, hint, value = "", as = "input", counter = false, children, ...rest }: {
+  name: string; label: string; hint?: ReactNode; value?: string; as?: "input" | "textarea" | "select"; counter?: boolean; children?: ReactNode;
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "name">) {
   const { state } = useContext(State);
   const error = state.error?.fields?.[name];
   const current = state.values?.[name] ?? value;
+  const [length, setLength] = useState(current.length);
+  const max = rest.maxLength;
+  const showCount = counter && max !== undefined;
   const props = {
     id: name, name, defaultValue: current, className: "field",
-    "aria-invalid": Boolean(error), "aria-describedby": [hint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(" ") || undefined,
+    "aria-invalid": Boolean(error), "aria-describedby": [hint && `${name}-hint`, error && `${name}-error`, showCount && `${name}-count`].filter(Boolean).join(" ") || undefined,
+    onInput: showCount ? (e: React.FormEvent<HTMLElement>) => setLength((e.currentTarget as HTMLInputElement).value.length) : undefined,
   };
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={name} className="text-[15px] font-medium">{label}</label>
       {hint && <p id={`${name}-hint`} className="text-sm leading-normal text-muted">{hint}</p>}
-      {as === "input" ? <input {...props} {...rest} /> : as === "textarea" ? <textarea {...props} rows={4} maxLength={rest.maxLength} /> : <select key={current} {...props}>{children}</select>}
-      {error && <p id={`${name}-error`} className="text-sm text-rust">{error}</p>}
+      {as === "input" ? <input {...props} {...rest} /> : as === "textarea" ? <textarea {...props} rows={5} maxLength={max} className="field min-h-32 leading-relaxed" /> : <select key={current} {...props}>{children}</select>}
+      <div className="flex items-start justify-between gap-4 empty:hidden">
+        {error && <p id={`${name}-error`} className="text-sm text-rust">{error}</p>}
+        {showCount && (
+          <p id={`${name}-count`} className={`ml-auto flex-none text-[13px] tabular-nums ${max - length < Math.min(50, max / 10) ? "text-rust" : "text-muted"}`} aria-live="polite" aria-atomic="true">
+            <span className="sr-only">Characters used: </span>{length.toLocaleString()} / {max.toLocaleString()}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
@@ -54,11 +83,11 @@ function Choices({ name, legend, options, value }: { name: string; legend: strin
     <fieldset key={current} className="flex flex-col gap-2.5" aria-describedby={error ? `${name}-error` : undefined}>
       <legend className="mb-2 text-[15px] font-medium">{legend}</legend>
       {options.map((o) => (
-        <label key={o.value} className="flex cursor-pointer gap-3 rounded-sm border border-line-deep bg-card p-4 has-checked:border-ink has-checked:bg-sand">
-          <input type="radio" name={name} value={o.value} defaultChecked={current === o.value} className="mt-1 size-4 flex-none accent-[#2B2622]" />
+        <label key={o.value} className="flex cursor-pointer gap-3 rounded-sm border border-line-deep bg-card p-4 transition-colors hover:border-ink/50 has-checked:border-ink has-checked:bg-sand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-denim">
+          <input type="radio" name={name} value={o.value} defaultChecked={current === o.value} className="mt-1 size-4 flex-none accent-[#2B2622] focus-visible:outline-none" />
           <span>
             <span className="block font-medium">{o.label}</span>
-            {o.hint && <span className="text-sm leading-normal text-muted">{o.hint}</span>}
+            {o.hint && <span className="mt-0.5 block text-sm leading-normal text-muted">{o.hint}</span>}
           </span>
         </label>
       ))}
@@ -66,9 +95,32 @@ function Choices({ name, legend, options, value }: { name: string; legend: strin
     </fieldset>
   );
 }
-function Submit({ children, line, ...rest }: { children: ReactNode; line?: boolean; name?: string; value?: string }) {
+type Look = "dark" | "line" | "danger";
+const LOOK: Record<Look, string> = { dark: "btn-dark", line: "btn-line", danger: "btn-danger" };
+function Submit({ children, line, look = line ? "line" : "dark", busy = "One moment…", full = true, wide = false, ...rest }: {
+  children: ReactNode; line?: boolean; look?: Look; busy?: string; full?: boolean; wide?: boolean; name?: string; value?: string;
+}) {
   const { pending } = useContext(State);
-  return <button type="submit" disabled={pending} className={`${line ? "btn-line" : "btn-dark"} self-start max-md:w-full`} {...rest}>{pending ? "One moment…" : children}</button>;
+  const width = wide ? "w-full" : `self-start ${full ? "max-md:w-full" : ""}`;
+  return <button type="submit" disabled={pending} aria-disabled={pending} className={`${LOOK[look]} ${width}`} {...rest}>{pending ? busy : children}</button>;
+}
+/**
+ * The save button's row. It stays in view on a desktop; on a phone it only follows
+ * the screen once there's something to save, sitting just above the Buy/Sell bar.
+ */
+function SaveBar({ children }: { children: ReactNode }) {
+  const { dirty } = useContext(State);
+  return (
+    <div className={`${dirty ? "max-md:sticky" : ""} bottom-[calc(73px+env(safe-area-inset-bottom))] z-[5] -mx-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line bg-paper/95 px-5 py-4 backdrop-blur-sm md:sticky md:bottom-0 md:mx-0 md:px-0 md:py-6`}>
+      {children}
+    </div>
+  );
+}
+/** Says whether what's on screen has been saved, next to the save button. */
+function SaveStatus() {
+  const { state, pending, dirty } = useContext(State);
+  const text = pending ? "Saving…" : dirty ? "You have unsaved changes." : state.done ? "All changes saved." : "";
+  return <p aria-live="polite" className={`text-sm ${dirty && !pending ? "text-clay" : "text-muted"}`}>{text}</p>;
 }
 const Hidden = ({ name, value }: { name: string; value: string }) => <input type="hidden" name={name} value={value} />;
 /** People never see this box. Bots fill it in. */
@@ -116,15 +168,42 @@ export const WelcomeForm = ({ next }: { next: string }) => (
   </Form>
 );
 export const NameForm = ({ name }: { name: string }) => (
-  <Form action={act.saveName}>
-    <Field name="displayName" label="Your name" value={name} autoComplete="name" maxLength={80} />
-    <Submit>Save</Submit>
+  <Form action={act.saveName} track>
+    <Field name="displayName" label="Your name" hint="Farms see this when you reserve or message them." value={name} autoComplete="name" maxLength={80} />
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+      <Submit busy="Saving…">Save name</Submit>
+      <SaveStatus />
+    </div>
   </Form>
 );
+
+/** A button that opens a native dialog. Escape, the backdrop and Cancel all close it. */
+export function ConfirmDialog({ trigger, title, children }: { trigger: string; title: string; children: ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = `${trigger.replace(/\W+/g, "-").toLowerCase()}-title`;
+  return (
+    <>
+      <button type="button" className="btn-danger-line self-start max-md:w-full" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>{trigger}</button>
+      <dialog ref={dialog} className="dialog" aria-labelledby={titleId} onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}>
+        <h2 id={titleId} className="disp text-[26px]">{title}</h2>
+        <div className="mt-3">{children}</div>
+        <form method="dialog" className="mt-3"><button className="btn-line w-full">Cancel, keep it</button></form>
+      </dialog>
+    </>
+  );
+}
+
 export const DeleteForm = () => (
   <Form action={act.removeAccount}>
-    <Field name="confirm" label="Type DELETE to confirm" autoComplete="off" autoCapitalize="characters" />
-    <Submit line>Delete my account</Submit>
+    <Field name="confirm" label="Type DELETE to confirm" autoComplete="off" autoCapitalize="characters" spellCheck={false} />
+    <Submit look="danger" busy="Deleting…" wide>Delete my account</Submit>
+  </Form>
+);
+export const RemoveSellerForm = ({ sellerId, name }: { sellerId: string; name: string }) => (
+  <Form action={act.removeSellerPage}>
+    <Hidden name="sellerId" value={sellerId} />
+    <Field name="confirm" label={`Type ${name} to confirm`} autoComplete="off" spellCheck={false} />
+    <Submit look="danger" busy="Removing…" wide>Remove this page</Submit>
   </Form>
 );
 
@@ -134,31 +213,48 @@ export interface SellerValues {
 }
 export function SellerForm({ seller, kind }: { seller?: SellerValues; kind?: string }) {
   return (
-    <Form action={act.saveSeller}>
+    <Form action={act.saveSeller} track={Boolean(seller)} className="flex flex-col">
       {seller ? <Hidden name="sellerId" value={seller.id} /> : (
-        <Choices name="kind" legend="What are you listing?" value={kind} options={KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))} />
+        <Section title="What kind of place" lead="This decides where you show up in search and how your address is handled.">
+          <Choices name="kind" legend="What are you listing?" value={kind} options={KINDS.map((k) => ({ value: k, label: KIND_LABEL[k], hint: KIND_HINT[k] }))} />
+        </Section>
       )}
-      <Field name="name" label="Name" value={seller?.name} maxLength={120} />
-      <Field as="textarea" name="description" label="About" hint="Who you are and how you grow." value={seller?.description} maxLength={2000} />
-      <Field name="offerings" label="What you offer" hint="Such as eggs, sweet corn, raw honey. People can search for these." value={seller?.offerings} maxLength={500} />
-      <Field name="website" label="Website (optional)" inputMode="url" autoCapitalize="none" value={seller?.website_url ?? ""} />
-      <div className="grid gap-5 md:grid-cols-2">
-        <Field name="town" label="Town" value={seller?.town} autoComplete="address-level2" />
-        <Field as="select" name="state" label="State" value={seller?.state}>
-          <option value="">Choose a state</option>
-          {Object.entries(STATES).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
-        </Field>
-      </div>
-      <Field name="address" label="Street address (optional)" hint="You decide below who can see it." value={seller?.address ?? ""} autoComplete="street-address" />
-      <Choices name="visibility" legend="Who can see your address?" value={seller?.visibility ?? "area"} options={[
-        { value: "area", label: "Nobody. Show my town only", hint: "A good choice if you live where you grow." },
-        { value: "on_acceptance", label: "Only people whose reservation I accept", hint: "Reservations are coming later. Until then, we show your town only." },
-        { value: "exact", label: "Everyone", hint: "For a stand or market people can walk up to. Markets always show their address. Backyard gardens never do." },
-      ]} />
-      <Submit>{seller ? "Save changes" : "Create page"}</Submit>
+      <Section title="About you" lead="What shoppers read first. Plain words work best: what you grow, how, and when.">
+        <Field name="name" label="Name" value={seller?.name} maxLength={120} autoComplete="organization" />
+        <Field as="textarea" name="description" label="About" hint="Who you are and how you grow." value={seller?.description} maxLength={2000} counter />
+        <Field name="offerings" label="What you offer" hint="Separate items with commas, such as eggs, sweet corn, raw honey. These words are what people search for." value={seller?.offerings} maxLength={500} counter />
+        <Field name="website" label="Website (optional)" hint="Or a Facebook or Instagram page. Leave it empty if you don't have one." type="url" inputMode="url" autoCapitalize="none" autoComplete="url" spellCheck={false} value={seller?.website_url ?? ""} />
+      </Section>
+      <Section title="Where you are" lead="Your town is always shown so people know you're nearby. You choose whether anyone sees more than that.">
+        <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)]">
+          <Field name="town" label="Town" value={seller?.town} autoComplete="address-level2" />
+          <Field as="select" name="state" label="State" value={seller?.state}>
+            <option value="">Choose a state</option>
+            {Object.entries(STATES).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+          </Field>
+        </div>
+        <Field name="address" label="Street address (optional)" hint="Kept private unless you choose otherwise below." value={seller?.address ?? ""} autoComplete="street-address" />
+        <Choices name="visibility" legend="Who can see your street address?" value={seller?.visibility ?? "area"} options={[
+          { value: "area", label: "Nobody. Show my town only", hint: "A good choice if you live where you grow." },
+          { value: "on_acceptance", label: "Only people whose reservation I accept", hint: "Reservations are coming later. Until then, we show your town only." },
+          { value: "exact", label: "Everyone", hint: "For a stand or market people can walk up to. Markets always show their address. Backyard gardens never do." },
+        ]} />
+      </Section>
+      <SaveBar>
+        <Submit busy={seller ? "Saving…" : "Creating…"} full={false}>{seller ? "Save changes" : "Create page"}</Submit>
+        {seller ? <SaveStatus /> : <p className="text-sm text-muted">You can change any of this later.</p>}
+      </SaveBar>
     </Form>
   );
 }
+const KIND_HINT: Record<(typeof KINDS)[number], string> = {
+  farm: "Land you farm, big or small.",
+  stand: "A roadside or farmyard stand.",
+  csa: "Members sign up for a share of the season.",
+  market: "A farmers market with several sellers.",
+  gardener: "Extra from a home garden. Your address is never shown.",
+  restaurant_store: "A shop or kitchen that sells local food.",
+};
 
 export function ClaimForm({ sellerId, farm }: { sellerId: string; farm: string }) {
   const step = (s: FormState, f: FormData) => {

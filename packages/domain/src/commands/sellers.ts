@@ -1,10 +1,12 @@
 import { z } from "zod";
 import type { Tx } from "@bam/db";
 import { defineCommand, person } from "../command.ts";
+import { ConfirmMismatchError, NotFoundError } from "../errors.ts";
 import { limit } from "../limits.ts";
 import { KINDS, slugify } from "../rules/labels.ts";
 import { stateCode } from "../rules/states.ts";
 import { savePlace } from "./places.ts";
+import { removeListing } from "./removals.ts";
 
 const website = z
   .string()
@@ -80,5 +82,28 @@ export const updateSeller = defineCommand({
       .executeTakeFirstOrThrow();
     await savePlace(ctx.trx, { id: seller.id, kind: seller.kind, claimed: true }, input);
     return { slug: seller.slug };
+  },
+});
+
+const sameName = (a: string, b: string) => a.trim().replace(/\s+/g, " ").toLowerCase() === b.trim().replace(/\s+/g, " ").toLowerCase();
+
+/** An owner takes their own page down for good. Typing the page's name guards against the wrong one. */
+export const removeSeller = defineCommand({
+  name: "removeSeller",
+  input: z.object({ sellerId: z.uuid(), confirm: z.string().max(200).default("") }),
+  allow: { memberOf: (input) => input.sellerId, role: "owner" },
+  async run(ctx, input) {
+    const seller = await ctx.trx
+      .selectFrom("seller_accounts")
+      .select(["name"])
+      .where("id", "=", input.sellerId)
+      .where("status", "in", ["unclaimed", "claimed"])
+      .forUpdate()
+      .executeTakeFirst();
+    if (!seller) throw new NotFoundError("That page");
+    if (!sameName(input.confirm, seller.name)) throw new ConfirmMismatchError(seller.name);
+    await removeListing(ctx, input.sellerId);
+    await ctx.trx.deleteFrom("memberships").where("seller_account_id", "=", input.sellerId).execute();
+    return { name: seller.name };
   },
 });

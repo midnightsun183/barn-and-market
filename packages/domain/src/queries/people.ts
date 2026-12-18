@@ -14,8 +14,9 @@ export function mySellers(db: Database, userId: string) {
       .selectFrom("memberships as m")
       .innerJoin("seller_accounts as s", "s.id", "m.seller_account_id")
       .innerJoin("places as p", "p.seller_account_id", "s.id")
-      .select(["s.id", "s.slug", "s.name", "s.kind", "p.town", "p.state", "m.role"])
+      .select(["s.id", "s.slug", "s.name", "s.kind", "p.town", "p.state", "p.visibility", "s.description", "s.offerings", "s.updated_at", "m.role"])
       .where("m.profile_id", "=", userId)
+      .where("s.status", "in", ["unclaimed", "claimed"])
       .orderBy("s.name")
       .execute(),
   );
@@ -41,9 +42,10 @@ export async function getSellerToEdit(db: Database, userId: string, sellerId: st
       .innerJoin("seller_accounts as s", "s.id", "m.seller_account_id")
       .innerJoin("places as p", "p.seller_account_id", "s.id")
       .leftJoin("private_places as a", "a.place_id", "p.id")
-      .select(["s.id", "s.slug", "s.name", "s.kind", "s.description", "s.offerings", "s.website_url", "p.town", "p.state", "p.visibility", "a.address"])
+      .select(["s.id", "s.slug", "s.name", "s.kind", "s.description", "s.offerings", "s.website_url", "p.town", "p.state", "p.visibility", "a.address", "m.role", "s.updated_at"])
       .where("m.profile_id", "=", userId)
       .where("s.id", "=", sellerId)
+      .where("s.status", "in", ["unclaimed", "claimed"])
       .executeTakeFirst(),
   );
   return row ?? null;

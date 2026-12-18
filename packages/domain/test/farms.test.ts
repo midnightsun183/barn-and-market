@@ -2,7 +2,7 @@ import { sql } from "@bam/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as c from "../src/commands/index.ts";
 import { sendNotices, type EmailSender } from "../src/commands/jobs.ts";
-import { adminQueues, getSeller, getSellerToEdit, parseWhere, resolveWhere, searchDirectory } from "../src/index.ts";
+import { adminQueues, getSeller, getSellerToEdit, mySellers, parseWhere, resolveWhere, searchDirectory } from "../src/index.ts";
 import { anonymous, createWorld, system, usdaRow, type World } from "./setup.ts";
 
 let w: World;
@@ -202,6 +202,19 @@ describe("a seller's own farm", () => {
     });
     expect(await w.run(c.createSeller, me, { ...input, town: "Atlantis" })).toMatchObject({ error: { code: "unknown_town", fields: { town: expect.any(String) } } });
     expect(await w.run(c.createSeller, me, null)).toMatchObject({ error: { code: "invalid_input" } });
+  });
+  it("can be taken down by its owner, once the name is typed", async () => {
+    const [me, helper] = [await w.user(), await w.user()];
+    const farm = await w.ok(c.createSeller, me, { ...input, name: "Closing Up", visibility: "exact" });
+    expect(await w.run(c.removeSeller, me, { sellerId: farm.id, confirm: "Closing" })).toMatchObject({ error: { code: "confirm_mismatch", fields: { confirm: expect.any(String) } } });
+    expect(await getSeller(w.db, farm.slug)).not.toBeNull();
+    expect(await w.run(c.removeSeller, helper, { sellerId: farm.id, confirm: "Closing Up" })).toMatchObject({ error: { code: "not_authorized" } });
+    expect(await w.ok(c.removeSeller, me, { sellerId: farm.id, confirm: "  closing   up " })).toEqual({ name: "Closing Up" });
+    expect(await getSeller(w.db, farm.slug)).toBeNull();
+    expect(await everythingPublic(farm.slug)).not.toContain("5 Home Rd");
+    expect(await getSellerToEdit(w.db, me.id, farm.id)).toBeNull();
+    expect(await mySellers(w.db, me.id)).toEqual([]);
+    expect(await w.run(c.removeSeller, me, { sellerId: farm.id, confirm: "Closing Up" })).toMatchObject({ ok: false });
   });
   it("is taken down when its only owner deletes their account", async () => {
     const me = await w.user();

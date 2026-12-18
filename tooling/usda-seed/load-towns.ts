@@ -12,7 +12,7 @@ import { parseTowns, parseZips } from "./census.ts";
 
 const folder = process.argv[2];
 const url = process.env.DATABASE_URL;
-if (!folder || !url) throw new Error("Usage: DATABASE_URL=... pnpm seed:towns <folder>");
+if (!folder || !url) throw new Error("Usage: pnpm seed:towns <folder> (DATABASE_URL comes from apps/web/.env.local or the environment)");
 const files = (await readdir(folder)).filter((f) => f.endsWith(".txt"));
 const load = async (part: string) => {
   const file = files.find((f) => f.toLowerCase().includes(part));

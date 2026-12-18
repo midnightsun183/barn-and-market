@@ -118,8 +118,8 @@ Do this from your own computer. Both tools write to the database in `DATABASE_UR
   `pnpm seed:towns C:\path\to\gazetteer-folder`
 - [ ] Check: https://barnandmarket.com/search?near=Ithaca%2C+NY now finds the town, and so does a ZIP such as `14850`.
 - [ ] Before loading farms: get USDA's written OK to republish the directory (part 10). Don't run `--write` before then.
-- [ ] Farms, dry run first. Download each directory as CSV from usdalocalfoodportal.com (CSA, on-farm market, farmers market and so on), then run each one **without** `--write`:
-  `pnpm seed:usda C:\path\to\csa.csv csa`
+- [ ] Farms, dry run first. Download each directory from usdalocalfoodportal.com (CSA, on-farm market, farmers market and so on). The `.xlsx` file it gives you works as it is; a CSV works too. Run each one **without** `--write`, naming its directory (`csa`, `farmersmarket`, `onfarmmarket`, `foodhub` or `agritourism`):
+  `pnpm seed:usda C:\path\to\csa_2026-....xlsx csa`
   - [ ] The counts it reports look right (not zero, and not every row skipped).
   - [ ] Any column names it complains about are fixed in `tooling/usda-seed` before going further. The expected columns came from USDA's documentation, not from a real file.
 - [ ] Run the same commands again with `--write`.

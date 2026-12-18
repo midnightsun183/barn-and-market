@@ -49,6 +49,11 @@ export class ClaimCodeInvalidError extends DomainError {
     super("claim_code_invalid", message, { code: message });
   }
 }
+export class ConfirmMismatchError extends DomainError {
+  constructor(name: string) {
+    super("confirm_mismatch", "The name doesn't match.", { confirm: `Type ${name} exactly as shown to confirm.` });
+  }
+}
 export class InvalidTransitionError extends DomainError {
   constructor(message: string) {
     super("invalid_transition", message);

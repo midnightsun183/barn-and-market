@@ -15,8 +15,8 @@
     "test": "vitest run",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
     "db:types": "node tooling/local/generate-types.mjs",
-    "seed:usda": "node tooling/usda-seed/run.ts",
-    "seed:towns": "node tooling/usda-seed/load-towns.ts"
+    "seed:usda": "node --env-file-if-exists=apps/web/.env.local tooling/usda-seed/run.ts",
+    "seed:towns": "node --env-file-if-exists=apps/web/.env.local tooling/usda-seed/load-towns.ts"
   },
   "devDependencies": {
     "@bam/db": "workspace:*",

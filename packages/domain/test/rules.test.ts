@@ -52,6 +52,26 @@ describe("reading USDA files", () => {
     ["Ithaca, NY", { town: "Ithaca", state: "NY" }],
     ["12 Mill Rd Ithaca", null],
     ["", null],
+    // Forms found in USDA's farmers market and CSA files
+    ["247 Waverly Road, Shelton, Connecticut 6484", { town: "Shelton", state: "CT" }],
+    ["1435 E Main St Kent, Ohio 44240", { town: "Kent", state: "OH" }],
+    ["7278 Ladysmith Road Ruther Glen, Virginia 22546", { town: "Ruther Glen", state: "VA" }],
+    ["7th and Main Street North Little Rock, AR 72114", { town: "North Little Rock", state: "AR" }],
+    ["1009 Liberty Dr. De Witt, AR 72042", { town: "De Witt", state: "AR" }],
+    ["12 Main St St. Louis, MO 63101", { town: "St. Louis", state: "MO" }],
+    ["Koreshan State Park, 3800 Corkscrew Rd, Estero FL 33928", { town: "Estero", state: "FL" }],
+    ["49th St and Chowen Ave, Minneapolis MN 55410", { town: "Minneapolis", state: "MN" }],
+    ["511 Woodland Street, Nashville, Tennessee TN", { town: "Nashville", state: "TN" }],
+    ["Beaumont Texas 77707", { town: "Beaumont", state: "TX" }],
+    ["Main St, Kent Oh", null],
+    ["1001 Northwest 4th Street, Gainesville, FL, USA 32601", { town: "Gainesville", state: "FL" }],
+    ["Pine AZ 85544, US", { town: "Pine", state: "AZ" }],
+    ["3916 Pearl Rd Medina, OH 44256 Located at Medina VFW Post #5137 Parking available next door.", { town: "Medina", state: "OH" }],
+    ["90 Holden St, Worcester, Massachussetts 01606", { town: "Worcester", state: "MA" }],
+    ["631 Hwy 293 Emerson, GA 30137", { town: "Emerson", state: "GA" }],
+    ["3106 Highway 70 West Efland, NC 27243", { town: "Efland", state: "NC" }],
+    ["1st St. NW & 1st Ave. NW Hampton, IA 50441", { town: "Hampton", state: "IA" }],
+    ["392 East Kentucky Dr, Hwy 60 La Center, KY 42056", { town: "La Center", state: "KY" }],
   ])("%s", (address, expected) => expect(townFromAddress(address)).toEqual(expected));
 
   it("stops when a column is missing or the file is empty", () => {

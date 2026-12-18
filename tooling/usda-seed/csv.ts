@@ -19,6 +19,11 @@ export function parseTable(text: string, separator = ","): Record<string, string
   }
   if (quoted) throw new Error("The file ends inside a quoted cell. It may be cut short.");
   rows.at(-1)?.push(cell);
+  return toRecords(rows);
+}
+
+/** First row = column names (trimmed, lower case); blank rows dropped. */
+export function toRecords(rows: string[][]): Record<string, string>[] {
   const [header, ...body] = rows.filter((r) => r.some((c) => c.trim() !== ""));
   if (!header) return [];
   const names = header.map((h) => h.trim().toLowerCase());

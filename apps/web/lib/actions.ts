@@ -1,6 +1,6 @@
 "use server";
 import {
-  createSeller, deleteAccount, requestClaimReview, requestRemoval, reviewClaim, reviewRemoval,
+  createSeller, deleteAccount, removeSeller, requestClaimReview, requestRemoval, reviewClaim, reviewRemoval,
   sendContactMessage, startClaim, updateProfile, updateSeller, verifyClaim, type ErrorResult,
 } from "@bam/domain";
 import { cookies } from "next/headers";
@@ -101,6 +101,12 @@ export async function saveSeller(_: FormState, form: FormData): Promise<FormStat
   const result = await run(createSeller, input);
   if (!result.ok) return failed(form, result.error);
   redirect(`/s/${result.data.slug}?new=1`);
+}
+
+export async function removeSellerPage(_: FormState, form: FormData): Promise<FormState> {
+  const result = await run(removeSeller, text(form));
+  if (!result.ok) return failed(form, result.error);
+  redirect("/sell?removed=1");
 }
 
 export async function beginClaim(_: FormState, form: FormData): Promise<FormState> {

@@ -103,6 +103,7 @@ describe("every command x every role", () => {
     updateProfile: { allowed: signedIn, input: () => ({ displayName: "A" }) },
     createSeller: { allowed: signedIn, input: () => ({ ...details, kind: "farm" }) },
     updateSeller: { allowed: ["owner"], input: () => ({ ...details, sellerId: mine.id }) },
+    removeSeller: { allowed: ["owner"], input: () => ({ sellerId: mine.id, confirm: "not the name" }) },
     startClaim: { allowed: signedIn, input: () => ({ sellerId: id }) },
     verifyClaim: { allowed: signedIn, input: () => ({ claimId: id, code: "000000" }) },
     requestClaimReview: { allowed: signedIn, input: () => ({ sellerId: id, evidence: "I run this farm" }) },

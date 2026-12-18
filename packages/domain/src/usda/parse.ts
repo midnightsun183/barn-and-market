@@ -2,7 +2,7 @@
 // If a column we depend on is missing, stop: guessing could publish the wrong thing.
 import { createHash } from "node:crypto";
 import type { SellerKind } from "../rules/location.ts";
-import { stateCode } from "../rules/states.ts";
+import { STATES, stateCode } from "../rules/states.ts";
 
 export type Directory = "farmersmarket" | "csa" | "onfarmmarket" | "foodhub" | "agritourism";
 export const DIRECTORY_KIND: Record<Directory, SellerKind> = {
@@ -36,14 +36,63 @@ export class SeedSchemaError extends Error {
 const REQUIRED = ["listing_id", "listing_name", "location_address"];
 const clean = (v: string | undefined) => (v ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
-/** "12 Mill Rd, Ithaca, New York 14850" --> Ithaca, NY */
+const STREET = "Road|Rd|Street|St|Avenue|Ave|Lane|Ln|Drive|Dr|Highway|Hwy|Route|Rte|Way|Court|Ct|Boulevard|Blvd|Pike|Trail|Trl|Place|Pl|Circle|Cir";
+// ZIPs lose their leading zero in USDA's files ("Connecticut 6484"), so 4 digits count too.
+const ZIP = /\s*\b\d{4,5}(-\d{4})?$/;
+
+/** "Estero FL" or "Ruther Glen Virginia" --> the state and whatever is in front of it. */
+function splitState(text: string): { before: string; state: string } | null {
+  const whole = stateCode(text);
+  if (whole) return { before: "", state: whole };
+  const words = text.split(/\s+/);
+  for (let n = Math.min(3, words.length - 1); n >= 1; n--) {
+    const tail = words.slice(-n).join(" ");
+    // A bare two-letter word only counts in capitals: "Kent, Oh" is not Ohio by accident.
+    const state = n === 1 && tail.length === 2 && tail !== tail.toUpperCase() ? null : stateCode(tail);
+    if (!state) continue;
+    const before = words.slice(0, -n).join(" ");
+    // "Tennessee TN": the state written twice.
+    return stateCode(before) === state ? { before: "", state } : { before, state };
+  }
+  return null;
+}
+
+/**
+ * "1435 E Main St Kent" --> "Kent": the words after a street word, when the comma is missing.
+ * A road number and direction go with the street ("Hwy 70 West Efland"). Takes the first
+ * street word that leaves no digits behind, so "1st St. NW & 1st Ave. NW Hampton" --> "Hampton".
+ */
+function townAfterStreet(text: string): string | null {
+  const street = new RegExp(`\\b(?:${STREET})\\b\\.?(?:\\s+\\d+\\w*(?:\\s+(?:North|South|East|West)\\b)?)?(?:\\s+(?:N|S|E|W|NE|NW|SE|SW)\\b\\.?)?\\s+`, "gi");
+  for (const match of text.matchAll(street)) {
+    const rest = text.slice(match.index + match[0].length).trim();
+    if (rest && !/\d/.test(rest)) return rest;
+  }
+  return null;
+}
+
+const TYPOS: [RegExp, string][] = [[/\bMassachussetts\b/gi, "Massachusetts"]];
+const STATE_WORD = `(?:[A-Z]{2}|${Object.values(STATES).join("|")})`;
+/** Drops a trailing country and anything typed after the ZIP ("..., MD 21032 On-site parking"). */
+function tidy(address: string): string {
+  let a = TYPOS.reduce((s, [typo, fix]) => s.replace(typo, fix), address);
+  a = a.replace(/,?\s*\b(?:USA|US|United States)\b\.?(?=,?\s*(?:\d{5}(?:-\d{4})?)?\s*$)/i, "");
+  return a.replace(new RegExp(`^(.*?\\b${STATE_WORD},?\\s+\\d{5}(?:-\\d{4})?)\\b.*$`), "$1");
+}
+
+/** "12 Mill Rd, Ithaca, New York 14850" --> Ithaca, NY. Also reads the looser forms in USDA's files. */
 export function townFromAddress(address: string): { town: string; state: string } | null {
-  const parts = address.replace(/,?\s*(USA|United States)\.?$/i, "").split(",").map((p) => p.trim()).filter(Boolean);
-  const last = parts.at(-1)?.replace(/\s*\d{5}(-\d{4})?$/, "").trim();
-  if (last === "" && parts.length > 2) parts.pop();
-  const state = stateCode((parts.at(-1) ?? "").replace(/\s*\d{5}(-\d{4})?$/, ""));
-  const town = parts.at(-2);
-  return state && town && !/\d/.test(town) ? { town, state } : null;
+  const parts = tidy(address).split(",").map((p) => p.trim()).filter(Boolean);
+  const last = parts.at(-1)?.replace(ZIP, "").trim();
+  if (last === undefined) return null;
+  if (last === "") parts.pop();
+  else parts[parts.length - 1] = last;
+
+  const found = splitState(parts.at(-1) ?? "");
+  if (!found) return null;
+  let town = found.before || parts.at(-2);
+  if (town && /\d/.test(town)) town = townAfterStreet(town) ?? town;
+  return town && !/\d/.test(town) ? { town, state: found.state } : null;
 }
 
 export function parseUsda(rows: Record<string, string>[]): { farms: UsdaFarm[]; issues: RowIssue[] } {

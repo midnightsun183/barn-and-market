@@ -173,7 +173,11 @@ USDA record --> unclaimed --> claim pending --> claimed
                     |               |
                     |               +--> rejected, back to unclaimed
                     +--> removed on request (never re-imported)
+
+claimed --> removed by an owner (Remove this page, on /sell/<id>; never re-imported)
 ```
+
+An owner can remove their own page at any time by typing its name to confirm. It goes through the same steps as an approved removal request (description and address wiped, USDA sources suppressed), and every membership on the page is dropped. Removed pages no longer appear in "Your pages" or open for editing.
 
 The monthly USDA refresh **must not** overwrite claimed pages or bring back removed ones. The original plan missed both. Removed records stay on a suppression list.
 
